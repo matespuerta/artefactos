@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fracciones con papel doblado</title>
+<meta name="claude:search" content="Herramienta interactiva para 1º de ESO con papel doblado: fracciones equivalentes (doblar, colorear y volver a doblar) y suma, resta, multiplicación y división de fracciones con ejemplos generados al azar, pasos ilustrados y comprobación del resultado. Estilo papel cálido, con pestañas por apartado.">
+<style>
+:root{color-scheme:light;--bg:#f6f1e7;--card:#fffdf8;--ink:#2b2a26;--mut:#6b675b;--line:#e2dccb;--acc:#d9480f;--teal:#0b7285}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .12em;line-height:1.2;font-size:.92em}
+.fr>span:first-child{border-bottom:.08em solid currentColor;padding:0 .2em}
+</style>
+<style id="logo-css">
+body{position:relative}
+.logo-centro{position:absolute;top:12px;right:14px;z-index:10;display:block;line-height:0;border-radius:8px;opacity:.95;transition:opacity .15s ease,transform .15s ease}
+.logo-centro:hover{opacity:1;transform:scale(1.05)}
+.logo-centro img{width:60px;height:auto;display:block}
+@media(max-width:560px){.logo-centro{top:8px;right:10px}.logo-centro img{width:38px}}
+@media(prefers-color-scheme:dark){.logo-centro{background:#fff;padding:3px;border-radius:9px}}
+@media print{.logo-centro{display:none}}
+body>h1,body .wrap>h1:first-child,body .wrap>header h1{padding-right:64px}
+</style>
+</head>
+<body>
+<a class="logo-centro" href="../" title="IES Puerta de Cuartos · Departamento de Matemáticas"><img src="../logo.png" alt="Logo del IES Puerta de Cuartos, Departamento de Matemáticas"></a>
+<style>
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:0 0 4px;letter-spacing:-.01em}
+.sub{margin:0 0 18px;color:var(--mut)}
+.grid{display:grid;gap:16px;grid-template-columns:1fr}
+@media (min-width:880px){.grid{grid-template-columns:1.45fr 1fr}.cmp{grid-column:1/-1}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 1px 2px rgba(60,50,20,.06)}
+.card h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:0 0 10px;font-weight:650}
+</style>
+<div class="wrap">
+<h1>Fracciones con papel doblado</h1>
+<p class="sub">Primero las equivalentes y después las cuatro operaciones. Elige los datos (o genera ejemplos al azar), avanza paso a paso y observa qué le pasa al papel.</p>
+<style>
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.tab{font:inherit;font-weight:650;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:7px 16px;cursor:pointer}
+.tab[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tab:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+</style>
+<nav class="tabs" id="tabs" aria-label="Apartados">
+<button class="tab" data-t="eq" aria-pressed="true">Equivalentes</button>
+<button class="tab" data-t="sum" aria-pressed="false">Suma</button>
+<button class="tab" data-t="res" aria-pressed="false">Resta</button>
+<button class="tab" data-t="mul" aria-pressed="false">Multiplicación</button>
+<button class="tab" data-t="div" aria-pressed="false">División</button>
+</nav>
+<div id="p-eq">
+<div class="grid">
+
+<section class="card" aria-label="Papel">
+<style>
+.stage svg{width:100%;height:auto;display:block;background:radial-gradient(ellipse at 50% 40%,#fbf7ec,#efe8d6);border-radius:10px}
+.bar{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.chips{display:flex;gap:6px;flex:1;justify-content:center;order:2;min-width:100%}
+@media (min-width:520px){.chips{order:0;min-width:0}}
+.chip{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:var(--mut);font-weight:650;cursor:pointer}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip.done{border-color:var(--teal);color:var(--teal)}
+.btn{font:inherit;font-weight:600;border-radius:10px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);padding:9px 14px;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,.chip:focus-visible,.st button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+[data-s]{cursor:pointer}
+</style>
+<div class="stage">
+<svg id="paper" viewBox="0 0 640 390" role="img" aria-label="Hoja de papel que se dobla y se colorea">
+<defs><filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#5a4a20" flood-opacity=".22"/></filter></defs>
+<g id="pg" filter="url(#sh)"></g>
+</svg>
+<div class="bar">
+<button class="btn" id="prev">← Atrás</button>
+<div class="chips" id="chips"></div>
+<button class="btn pri" id="next">Doblar</button>
+</div>
+</div>
+</section>
+
+<aside style="display:grid;gap:16px;align-content:start">
+<section class="card">
+<style>
+.ctl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.ctl:last-of-type{border-bottom:0}
+.ctl span{font-size:.94rem}
+.st{display:flex;align-items:center;gap:8px}
+.st button{width:34px;height:34px;border-radius:9px;border:1.5px solid var(--line);background:#fff;font-size:1.2rem;line-height:1;cursor:pointer}
+.st button:hover{border-color:var(--ink)}
+.st output{min-width:28px;text-align:center;font-weight:700;font-size:1.15rem}
+.hint{margin:8px 0 0;font-size:.85rem;color:var(--mut)}
+</style>
+<h2>Tus datos</h2>
+<div class="ctl"><span>Partes del primer doblez <b>(n)</b></span><div class="st"><button data-c="n" data-d="-1" aria-label="Menos partes">−</button><output id="vn">2</output><button data-c="n" data-d="1" aria-label="Más partes">+</button></div></div>
+<div class="ctl"><span>Partes coloreadas <b>(k)</b></span><div class="st"><button data-c="k" data-d="-1" aria-label="Menos coloreadas">−</button><output id="vk">1</output><button data-c="k" data-d="1" aria-label="Más coloreadas">+</button></div></div>
+<div class="ctl"><span>Partes del segundo doblez <b>(m)</b></span><div class="st"><button data-c="m" data-d="-1" aria-label="Menos partes">−</button><output id="vm">2</output><button data-c="m" data-d="1" aria-label="Más partes">+</button></div></div>
+<p class="hint">Ejemplos del aula: n=2, k=1, m=2 &nbsp;·&nbsp; n=3, k=2, m=2.</p>
+</section>
+
+<section class="card">
+<style>
+.stepno{display:inline-block;font-size:.75rem;font-weight:700;color:#fff;background:var(--teal);border-radius:999px;padding:2px 10px;margin-bottom:6px}
+#txt{margin:0 0 6px;min-height:3.2em}
+#fr{margin-top:8px;font-size:1.35rem;overflow-x:auto;padding:4px 0}
+#fr2{font-size:1.1rem;color:var(--mut);overflow-x:auto}
+#note{margin:6px 0 0;font-size:.9rem;color:var(--ink)}
+</style>
+<h2>Qué estamos haciendo</h2>
+<span class="stepno" id="sno">Paso 0</span>
+<p id="txt"></p>
+<div id="fr"></div>
+<div id="fr2"></div>
+<p id="note"></p>
+</section>
+</aside>
+
+<section class="card cmp" id="cmp" hidden>
+<style>
+.pair{display:grid;gap:16px;grid-template-columns:1fr}
+@media (min-width:620px){.pair{grid-template-columns:1fr 1fr}}
+.pair figure{margin:0;text-align:center}
+.pair svg{width:100%;max-width:340px;height:auto;background:#f3edde;border-radius:10px}
+.pair figcaption{margin-top:6px;font-size:1.05rem}
+</style>
+<h2>Comparación: el mismo trozo de papel</h2>
+<div class="pair">
+<figure><svg id="t1" viewBox="0 0 240 170"></svg><figcaption id="c1"></figcaption></figure>
+<figure id="f2"><svg id="t2" viewBox="0 0 240 170"></svg><figcaption id="c2"></figcaption></figure>
+</div>
+</section>
+
+</div>
+</div>
+
+<div id="p-op" hidden>
+<style>
+.prob{font-size:1.7rem;padding:2px 0 8px;overflow-x:auto}
+.opctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.opctl select{font:inherit;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:#fff}
+.mine{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;color:var(--mut);font-size:.92rem}
+.fi{display:inline-flex;flex-direction:column;align-items:center;gap:2px}
+.fi hr{width:100%;margin:0;border:0;border-top:2px solid var(--ink)}
+.fi input,.ans input{width:54px;font:inherit;font-weight:700;text-align:center;padding:5px 2px;border-radius:8px;border:1.5px solid var(--line);background:#fff}
+.sym{font-size:1.4rem;color:var(--ink);font-weight:700}
+#warn{margin:10px 0 0;color:#c92a2a;font-size:.92rem;min-height:1.2em}
+.figs{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));align-items:end}
+.figs figure{margin:0;text-align:center}
+.figs figure.w{grid-column:1/-1}
+.figs svg{width:100%;max-width:340px;height:auto}
+.figs figure.w svg{max-width:100%}
+.figs figcaption{margin-top:6px;font-size:1.05rem;overflow-x:auto}
+#otxt{margin:14px 0 4px}
+#oeq{font-size:1.3rem;overflow-x:auto;padding:4px 0}
+.ans{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#fb{margin:10px 0 0;font-weight:600;min-height:1.4em}
+.ok{color:#2b8a3e}.no{color:#c92a2a}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:.85rem;color:var(--mut);margin-top:10px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #7a7360;margin-right:5px;vertical-align:-1px}
+</style>
+<div style="display:grid;gap:16px">
+<section class="card">
+<h2 id="opT">Suma</h2>
+<div class="prob" id="prob"></div>
+<div class="opctl">
+<button class="btn pri" id="gen">Nuevo ejemplo al azar</button>
+<label>Dificultad
+<select id="lvl"><option value="4">Fácil (denominadores hasta 4)</option><option value="6" selected>Media (hasta 6)</option><option value="8">Difícil (hasta 8)</option></select></label>
+</div>
+<div class="mine"><span>O escribe tus fracciones:</span>
+<span class="fi"><input id="ia" type="number" min="1" max="8" aria-label="Numerador de la primera fracción"><hr><input id="ib" type="number" min="2" max="9" aria-label="Denominador de la primera fracción"></span>
+<span class="sym" id="osym">+</span>
+<span class="fi"><input id="ic" type="number" min="1" max="8" aria-label="Numerador de la segunda fracción"><hr><input id="id" type="number" min="2" max="9" aria-label="Denominador de la segunda fracción"></span>
+</div>
+<p id="warn" role="status"></p>
+</section>
+
+<section class="card">
+<h2>El papel, paso a paso</h2>
+<div class="figs" id="figs"></div>
+<p id="otxt"></p>
+<div id="oeq"></div>
+<div class="leg" id="leg"></div>
+<div class="bar">
+<button class="btn" id="oprev">← Atrás</button>
+<div class="chips" id="ochips"></div>
+<button class="btn pri" id="onext">Siguiente</button>
+</div>
+</section>
+
+<section class="card">
+<h2>Comprueba tu resultado</h2>
+<div class="ans">
+<span class="fi"><input id="rn" type="number" aria-label="Numerador de tu resultado"><hr><input id="rd" type="number" aria-label="Denominador de tu resultado"></span>
+<button class="btn" id="chk">Comprobar</button>
+</div>
+<p id="fb" role="status"></p>
+</section>
+</div>
+</div>
+</div>
+
+<script>
+(function(){
+var PAPER='#fffdf6', BACK='#ece3cb', ORANGE='#f08c00';
+var S={n:2,k:1,m:2,colored:[true,false],step:0,p1:0,p2:0,col:0,cr1:false,cr2:false};
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var $=function(id){return document.getElementById(id)};
+
+function rgb(h){return [1,3,5].map(function(i){return parseInt(h.slice(i,i+2),16)})}
+function fillOf(front,amt,shade){
+  var c;
+  if(!front){c=rgb(BACK)}
+  else{var a=rgb(PAPER),b=rgb(ORANGE);c=a.map(function(v,i){return v+(b[i]-v)*amt})}
+  return 'rgb('+c.map(function(v){return Math.round(v*shade)}).join(',')+')';
+}
+
+/* Dibuja un papel plegado en acordeón. axis 'v': pliegues verticales (tiras = columnas);
+   'h': pliegues horizontales (tiras = filas). q = trozos por tira. p = progreso 0..1 */
+function paperSVG(o){
+  var N=o.N,q=o.q,p=o.p,cx=o.cx,cy=o.cy,v=o.axis==='v';
+  var along=v?o.Wp:o.Hp, perp=v?o.Hp:o.Wp, w=along/N;
+  var beta=Math.min(p/0.55,1)*Math.PI/2, psi=Math.max((p-0.55)/0.45,0)*Math.PI/2;
+  var a=[],x=[0],z=[0],i,j;
+  for(i=0;i<N;i++){
+    var ai=psi+(i%2===0?beta:-beta);
+    a.push(ai);x.push(x[i]+w*Math.cos(ai));z.push(z[i]+w*Math.sin(ai));
+  }
+  var xc=(Math.min.apply(null,x)+Math.max.apply(null,x))/2;
+  var zm=z.reduce(function(s,t){return s+t},0)/z.length;
+  var X=x.map(function(t){return t-xc});
+  var L=z.map(function(t){return perp*1000/(1000-(t-zm))});
+  function pt(e,t){
+    var al=X[e], pc=-L[e]/2+t*L[e];
+    return v?[cx+al,cy+pc]:[cx+pc,cy+al];
+  }
+  var order=[];
+  for(i=0;i<N;i++){
+    if(Math.abs(X[i+1]-X[i])<0.4)continue;
+    order.push({i:i,zm:(z[i]+z[i+1])/2,front:Math.cos(a[i])>0?1:0});
+  }
+  order.sort(function(A,B){
+    var dz=A.zm-B.zm;
+    if(Math.abs(dz)>0.5)return dz;
+    if(A.front!==B.front)return A.front-B.front;
+    return A.i-B.i;
+  });
+  var out='';
+  order.forEach(function(s){
+    var k=s.i,sh=0.72+0.28*Math.abs(Math.cos(a[k]));
+    for(j=0;j<q;j++){
+      var P=[pt(k,j/q),pt(k+1,j/q),pt(k+1,(j+1)/q),pt(k,(j+1)/q)];
+      var amt=s.front?o.cf(k,j):0;
+      out+='<polygon points="'+P.map(function(u){return u[0].toFixed(1)+','+u[1].toFixed(1)}).join(' ')+'" fill="'+fillOf(s.front,amt,sh)+'" stroke="#cfc7b0" stroke-width=".6"'+(o.click?' data-s="'+k+'"':'')+'/>';
+    }
+    var B=[pt(k,0),pt(k+1,0),pt(k+1,1),pt(k,1)];
+    out+='<polygon points="'+B.map(function(u){return u[0].toFixed(1)+','+u[1].toFixed(1)}).join(' ')+'" fill="none" stroke="#7a7360" stroke-width="1.1" pointer-events="none"/>';
+  });
+  return out;
+}
+
+function structure(){
+  if(S.p2>0||(S.cr2&&S.p1===0)){
+    return {axis:'h',N:S.m,q:S.n,p:S.p2,cf:function(s,j){return S.colored[j]?S.col:0}};
+  }
+  var N=S.cr1?S.n:1;
+  return {axis:'v',N:N,q:1,p:S.p1,cf:function(s){return N>1&&S.colored[s]?S.col:0}};
+}
+
+function draw(){
+  var st=structure();
+  st.cx=320;st.cy=195;st.Wp=460;st.Hp=300;
+  st.click=(S.step===3&&!anim&&st.axis==='v'&&st.p===0);
+  $('pg').innerHTML=paperSVG(st);
+}
+
+function thumb(svg,axis,N,q,cfn){
+  svg.innerHTML=paperSVG({axis:axis,N:N,q:q,p:0,cx:120,cy:85,Wp:200,Hp:130,cf:cfn});
+}
+
+function tex(el,s){
+  el.innerHTML=s.replace(/-/g,'\u2212').replace(/([=+\u2212])/g,'&thinsp;$1&thinsp;')
+    .replace(/\\dfrac\{([^{}]*)\}\{([^{}]*)\}/g,'<span class="fr"><span>$1</span><span>$2</span></span>')
+    .replace(/\\text\{([^{}]*)\}/g,'$1').replace(/\\cdot ?/g,'\u00b7').replace(/\\quad/g,'&emsp;').replace(/\\;/g,'&thinsp;');
+}
+
+var NEXT=['Doblar en n partes','Abrir el papel','Colorear k partes','Doblar en el otro sentido','Abrir el papel','Empezar de nuevo'];
+
+function ui(){
+  var n=S.n,k=S.k,m=S.m,s=S.step;
+  $('vn').textContent=n;$('vk').textContent=k;$('vm').textContent=m;
+  $('sno').textContent='Paso '+s+' de 5';
+  var T=[
+    'Tenemos un papel entero: es 1 unidad. Elige los datos y pulsa el botón naranja para empezar.',
+    'Doblamos el papel en '+n+' partes iguales, como un acordeón, y marcamos bien los pliegues.',
+    'Abrimos el papel: los pliegues lo dividen en '+n+' partes iguales.',
+    'Coloreamos '+k+' de las '+n+' partes. Pulsa sobre una parte del papel para colorearla o quitarle el color.',
+    'Doblamos el papel en el otro sentido, en '+m+' partes iguales. Los pliegues nuevos cruzan a los anteriores.',
+    'Al abrirlo hay '+(n*m)+' partes iguales y '+(k*m)+' están coloreadas. Es la misma zona de papel, pero con otra fracción.'
+  ];
+  $('txt').textContent=T[s];
+  var fr=$('fr'),fr2=$('fr2'),note=$('note');
+  fr.textContent='';fr2.textContent='';note.textContent='';
+  if(s===3||s===4){tex(fr,'\\dfrac{'+k+'}{'+n+'}');note.textContent='Se lee: «'+k+' de '+n+'» partes coloreadas.'}
+  if(s===5){
+    tex(fr,'\\dfrac{'+k+'}{'+n+'}=\\dfrac{'+k+'\\cdot '+m+'}{'+n+'\\cdot '+m+'}=\\dfrac{'+(k*m)+'}{'+(n*m)+'}');
+    tex(fr2,'\\dfrac{'+(k*m)+'}{'+(n*m)+'}=\\dfrac{'+(k*m)+':'+m+'}{'+(n*m)+':'+m+'}=\\dfrac{'+k+'}{'+n+'}');
+    note.textContent='Multiplicar (o dividir) numerador y denominador por el mismo número da una fracción equivalente: se ve distinta, pero vale lo mismo.';
+  }
+  var nb=$('next');nb.textContent=NEXT[s].replace('n partes',n+' partes').replace('k partes',k+' partes');
+  if(s===3||s===0)nb.textContent=NEXT[s].replace('n partes',n+' partes').replace('k partes',k+' partes');
+  $('prev').disabled=s===0;
+  var chips=$('chips').children;
+  for(var i=0;i<chips.length;i++){chips[i].className='chip'+(i===s?' on':(i<s?' done':''))}
+  var cmp=$('cmp');
+  cmp.hidden=s<3;
+  if(s>=3){
+    thumb($('t1'),'v',n,1,function(t){return S.colored[t]?1:0});
+    tex($('c1'),'\\dfrac{'+k+'}{'+n+'}');
+    $('f2').style.visibility=s===5?'visible':'hidden';
+    if(s===5){
+      thumb($('t2'),'h',m,n,function(t,j){return S.colored[j]?1:0});
+      tex($('c2'),'\\dfrac{'+(k*m)+'}{'+(n*m)+'}');
+    }
+  }
+}
+
+/* ---------- animación ---------- */
+var anim=null;
+function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
+function targets(i){return {p1:i===1?1:0,p2:i===4?1:0,col:i>=3?1:0}}
+function finish(){
+  if(!anim)return;
+  var a=anim;anim=null;cancelAnimationFrame(a.id);
+  Object.assign(S,a.to);S.cr1=a.cr1;S.cr2=a.cr2;
+}
+function goStep(i){
+  finish();
+  i=Math.max(0,Math.min(5,i));
+  var prev=S.step;S.step=i;
+  var T=targets(i),c1=i>=1,c2=i>=4;
+  if(Math.abs(i-prev)!==1||reduce){
+    Object.assign(S,T);S.cr1=c1;S.cr2=c2;draw();ui();return;
+  }
+  S.cr1=S.cr1||c1;S.cr2=S.cr2||c2;
+  var from={p1:S.p1,p2:S.p2,col:S.col},t0=performance.now(),dur=i===3||prev===3?800:1900;
+  anim={to:T,cr1:c1,cr2:c2,id:0};
+  var me=anim;
+  function tick(now){
+    if(anim!==me)return;
+    var t=Math.min(1,(now-t0)/dur),e=ease(t);
+    S.p1=from.p1+(T.p1-from.p1)*e;S.p2=from.p2+(T.p2-from.p2)*e;S.col=from.col+(T.col-from.col)*e;
+    if(t<1){draw();me.id=requestAnimationFrame(tick)}
+    else{anim=null;Object.assign(S,T);S.cr1=c1;S.cr2=c2;draw()}
+  }
+  me.id=requestAnimationFrame(tick);
+  ui();draw();
+}
+
+/* ---------- controles ---------- */
+function setColored(k){S.colored=[];for(var i=0;i<S.n;i++)S.colored.push(i<k);S.k=k}
+document.querySelectorAll('.st button').forEach(function(b){
+  b.addEventListener('click',function(){
+    var c=b.getAttribute('data-c'),d=+b.getAttribute('data-d');
+    finish();
+    if(c==='n'){
+      S.n=Math.max(2,Math.min(12,S.n+d));setColored(Math.min(S.k,S.n));
+      S.step=0;Object.assign(S,targets(0));S.cr1=S.cr2=false;
+    }else if(c==='k'){
+      var k=Math.max(1,Math.min(S.n,S.k+d));setColored(k);
+    }else{
+      S.m=Math.max(2,Math.min(10,S.m+d));
+      if(S.step>=4){S.step=3;Object.assign(S,targets(3));S.cr1=true;S.cr2=false}
+    }
+    draw();ui();
+  });
+});
+$('paper').addEventListener('click',function(e){
+  var el=e.target.closest&&e.target.closest('[data-s]');
+  if(!el||S.step!==3||anim)return;
+  var s=+el.getAttribute('data-s');
+  S.colored[s]=!S.colored[s];
+  S.k=S.colored.filter(Boolean).length;
+  draw();ui();
+});
+$('next').addEventListener('click',function(){goStep(S.step===5?0:S.step+1)});
+$('prev').addEventListener('click',function(){goStep(S.step-1)});
+var ch=$('chips');
+for(var i=0;i<6;i++){
+  (function(i){
+    var b=document.createElement('button');
+    b.className='chip';b.textContent=i;b.setAttribute('aria-label','Ir al paso '+i);
+    b.addEventListener('click',function(){goStep(i)});
+    ch.appendChild(b);
+  })(i);
+}
+
+draw();ui();
+})();
+</script>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+function gcd(x,y){while(y){var t=x%y;x=y;y=t}return x}
+function fr(n,d){return '\\dfrac{'+n+'}{'+d+'}'}
+function tex(el,s){
+  el.innerHTML=s.replace(/-/g,'\u2212').replace(/([=+\u2212])/g,'&thinsp;$1&thinsp;')
+    .replace(/\\dfrac\{([^{}]*)\}\{([^{}]*)\}/g,'<span class="fr"><span>$1</span><span>$2</span></span>')
+    .replace(/\\text\{([^{}]*)\}/g,'$1').replace(/\\cdot ?/g,'\u00b7').replace(/\\quad/g,'&emsp;').replace(/\\;/g,'&thinsp;');
+}
+function texIn(root){root.querySelectorAll('[data-tex]').forEach(function(e){tex(e,e.getAttribute('data-tex'))})}
+
+/* estados de celda: 0 papel, 1 naranja, 2 verde azulado, 3 naranja claro, 4 quitado, 5 sobrante, 7 verde claro */
+var COL={0:'#fffdf6',1:'#f08c00',2:'#1098ad',3:'#ffd8a8',4:'#fffdf6',5:'#ffe8cc',7:'#74c0d4'};
+function gridSVG(cols,rows,fn,o){
+  o=o||{};var w=o.w||200,h=o.h||130,cw=w/cols,ch=h/rows,s='',i,j;
+  for(j=0;j<rows;j++)for(i=0;i<cols;i++){
+    var st=fn(i,j),x=i*cw,y=j*ch;
+    s+='<rect x="'+x.toFixed(2)+'" y="'+y.toFixed(2)+'" width="'+cw.toFixed(2)+'" height="'+ch.toFixed(2)+'" fill="'+COL[st]+'" stroke="#cfc7b0" stroke-width=".8"/>';
+    if(st===4){
+      s+='<path d="M'+(x+2).toFixed(1)+' '+(y+2).toFixed(1)+'L'+(x+cw-2).toFixed(1)+' '+(y+ch-2).toFixed(1)+'M'+(x+cw-2).toFixed(1)+' '+(y+2).toFixed(1)+'L'+(x+2).toFixed(1)+' '+(y+ch-2).toFixed(1)+'" stroke="#c92a2a" stroke-width="1.2" fill="none"/>';
+    }
+  }
+  if(o.group){
+    for(var g=o.group;g<cols&&g<=o.upto;g+=o.group){
+      s+='<line x1="'+(g*cw)+'" y1="0" x2="'+(g*cw)+'" y2="'+h+'" stroke="#0b4f5c" stroke-width="2.2"/>';
+    }
+  }
+  s+='<rect x="0" y="0" width="'+w+'" height="'+h+'" fill="none" stroke="#7a7360" stroke-width="1.6"/>';
+  return '<svg viewBox="-3 -3 '+(w+6)+' '+(h+6)+'" role="img" aria-label="Papel doblado en '+(cols*rows)+' partes">'+s+'</svg>';
+}
+function fig(svg,cap,wide){return {svg:svg,cap:cap,wide:!!wide}}
+var BW={w:440,h:56};
+
+var O={op:'sum',a:1,b:2,c:1,d:3,step:0,res:null};
+var OPS={
+  sum:{t:'Suma',sym:'+',tx:'+'},
+  res:{t:'Resta',sym:'−',tx:'-'},
+  mul:{t:'Multiplicación',sym:'·',tx:'\\cdot '},
+  div:{t:'División',sym:':',tx:':'}
+};
+
+function build(){
+  var op=O.op,a=O.a,b=O.b,c=O.c,d=O.d,D=b*d,A=a*d,C=c*b,steps=[],res,N,g,t;
+  function simp(n,m,lead){
+    var k=gcd(n,m);
+    return k>1?lead+'='+fr(n+':'+k,m+':'+k)+'='+fr(n/k,m/k):lead;
+  }
+  function simpTxt(n,m){
+    var k=gcd(n,m);
+    return k>1?' Se puede simplificar dividiendo numerador y denominador entre '+k+', y obtenemos una fracción equivalente más sencilla.':' Esta fracción ya no se puede simplificar.';
+  }
+  if(op==='sum'||op==='res'){
+    var isS=op==='sum';
+    N=isS?A+C:A-C;res={n:N,d:D};
+    steps.push({
+      figs:[fig(gridSVG(b,1,function(i){return i<a?1:0}),fr(a,b)),fig(gridSVG(1,d,function(i,j){return j<c?2:0}),fr(c,d))],
+      txt:'Doblamos un papel en '+b+' partes y coloreamos '+a+'. Otro papel lo doblamos en '+d+' partes, en el otro sentido, y coloreamos '+c+'. Las partes son de distinto tamaño, así que todavía no podemos '+(isS?'sumar':'restar')+'.',
+      eq:fr(a,b)+OPS[op].tx+fr(c,d)+'=\\;?'
+    });
+    steps.push({
+      figs:[fig(gridSVG(b,d,function(i){return i<a?1:0}),fr(a,b)+'='+fr(a+'\\cdot '+d,b+'\\cdot '+d)+'='+fr(A,D)),
+            fig(gridSVG(b,d,function(i,j){return j<c?2:0}),fr(c,d)+'='+fr(c+'\\cdot '+b,d+'\\cdot '+b)+'='+fr(C,D))],
+      txt:'Doblamos cada papel también en el sentido del otro. Ahora los dos están divididos en '+b+'·'+d+' = '+D+' partes iguales, y las fracciones son equivalentes a las de antes.',
+      eq:fr(a,b)+OPS[op].tx+fr(c,d)+'='+fr(A,D)+OPS[op].tx+fr(C,D)
+    });
+    steps.push({
+      figs:[fig(gridSVG(b,d,function(i,j){var k=j*b+i;
+        if(isS)return k<A?1:(k<A+C?2:0);
+        return k<A-C?1:(k<A?4:0);
+      }),fr(A,D)+OPS[op].tx+fr(C,D)+'='+fr(N,D))],
+      txt:isS?'Juntamos en un solo papel las partes naranjas y las verdes. Como todas las partes son del mismo tamaño, solo se suman los numeradores; el denominador no cambia.'
+             :'Partimos de las '+A+' partes naranjas y quitamos '+C+' (las marcadas con una cruz). Como las partes son del mismo tamaño, solo se restan los numeradores; el denominador no cambia.',
+      eq:fr(A,D)+OPS[op].tx+fr(C,D)+'='+fr(A+(isS?'+':'-')+C,D)+'='+fr(N,D)
+    });
+    steps.push({
+      figs:[fig(gridSVG(b,d,function(i,j){return (j*b+i)<N?1:0}),fr(N,D))],
+      txt:'Resultado: '+N+' partes de '+D+'.'+simpTxt(N,D),
+      eq:simp(N,D,fr(a,b)+OPS[op].tx+fr(c,d)+'='+fr(N,D))
+    });
+  }else if(op==='mul'){
+    N=a*c;res={n:N,d:D};
+    steps.push({
+      figs:[fig(gridSVG(b,1,function(i){return i<a?1:0}),fr(a,b))],
+      txt:'Doblamos el papel en '+b+' partes iguales y coloreamos '+a+'. Esa es la fracción '+a+'/'+b+' del papel.',
+      eq:fr(a,b)+'\\cdot '+fr(c,d)+'=\\;?'
+    });
+    steps.push({
+      figs:[fig(gridSVG(b,d,function(i){return i<a?1:0}),fr(a,b))],
+      txt:'Ahora doblamos en el otro sentido, en '+d+' partes iguales. El papel queda dividido en '+b+'·'+d+' = '+D+' partes, y lo coloreado sigue siendo '+a+'/'+b+' del papel.',
+      eq:fr(a,b)+'\\cdot '+fr(c,d)
+    });
+    steps.push({
+      figs:[fig(gridSVG(b,d,function(i,j){return i<a?(j<c?2:3):0}),fr(c,d)+'\\text{ de }'+fr(a,b))],
+      txt:'Multiplicar por '+c+'/'+d+' es tomar '+c+' de las '+d+' filas de la parte coloreada. La zona verde azulada es lo que está marcado dos veces: '+a+'·'+c+' = '+N+' partes de '+D+'.',
+      eq:fr(c,d)+'\\text{ de }'+fr(a,b)+'='+fr(a+'\\cdot '+c,b+'\\cdot '+d)
+    });
+    steps.push({
+      figs:[fig(gridSVG(b,d,function(i,j){return i<a&&j<c?2:0}),fr(N,D))],
+      txt:'Resultado: '+N+' partes de '+D+'. Se multiplican los numeradores entre sí y los denominadores entre sí.'+simpTxt(N,D),
+      eq:simp(N,D,fr(a,b)+'\\cdot '+fr(c,d)+'='+fr(a+'\\cdot '+c,b+'\\cdot '+d)+'='+fr(N,D))
+    });
+  }else{
+    var q=Math.floor(A/C),r=A%C;res={n:A,d:C};
+    var k=gcd(A,C),n2=A/k,d2=C/k,q2=Math.floor(n2/d2),r2=n2%d2;
+    steps.push({
+      figs:[fig(gridSVG(b,1,function(i){return i<a?1:0},BW),fr(a,b),true),fig(gridSVG(d,1,function(i){return i<c?2:0},BW),fr(c,d),true)],
+      txt:'Dividir '+a+'/'+b+' entre '+c+'/'+d+' significa preguntar: ¿cuántas veces cabe la tira verde azulada en la naranja? Las partes son de distinto tamaño, así que primero hay que igualarlas.',
+      eq:fr(a,b)+':'+fr(c,d)+'=\\;?'
+    });
+    steps.push({
+      figs:[fig(gridSVG(D,1,function(i){return i<A?1:0},BW),fr(a,b)+'='+fr(A,D),true),fig(gridSVG(D,1,function(i){return i<C?2:0},BW),fr(c,d)+'='+fr(C,D),true)],
+      txt:'Doblamos las dos tiras en '+b+'·'+d+' = '+D+' partes iguales. Ahora '+a+'/'+b+' son '+A+' partes y '+c+'/'+d+' son '+C+' partes.',
+      eq:fr(a,b)+':'+fr(c,d)+'='+fr(A,D)+':'+fr(C,D)
+    });
+    steps.push({
+      figs:[fig(gridSVG(D,1,function(i){
+          if(i<q*C)return Math.floor(i/C)%2?7:2;
+          return i<A?5:0;
+        },{w:BW.w,h:BW.h,group:C,upto:q*C}),
+        q+' grupo'+(q===1?'':'s')+' completo'+(q===1?'':'s')+(r?' y sobra '+fr(r,C)+'\\text{ de grupo}':''),true)],
+      txt:'Repartimos las '+A+' partes naranjas en grupos del tamaño de la tira verde azulada ('+C+' partes cada grupo). '+
+          (q===0?'No cabe ni un grupo entero: solo cabe '+r+'/'+C+' de grupo.':'Caben '+q+' grupo'+(q===1?'':'s')+' completo'+(q===1?'':'s')+(r?' y sobran '+r+' partes, que son '+r+'/'+C+' de otro grupo.':' exactos, sin que sobre nada.')),
+      eq:fr(A,D)+':'+fr(C,D)+'='+A+':'+C+'='+fr(A,C)
+    });
+    steps.push({
+      figs:[fig(gridSVG(D,1,function(i){
+          if(i<q*C)return Math.floor(i/C)%2?7:2;
+          return i<A?5:0;
+        },{w:BW.w,h:BW.h,group:C,upto:q*C}),fr(A,C),true)],
+      txt:'Resultado: '+A+'/'+C+' veces.'+(k>1?' Simplificada: '+n2+'/'+d2+'.':'')+
+          (d2===1?' Es un número entero: '+n2+'.':(q2>0?' Es decir, '+q2+' y '+r2+'/'+d2+'.':'')),
+      eq:simp(A,C,fr(a,b)+':'+fr(c,d)+'='+fr(A,D)+':'+fr(C,D)+'='+fr(A,C))+'\\quad\\text{(}'+fr(a+'\\cdot '+d,b+'\\cdot '+c)+'\\text{)}'
+    });
+  }
+  return {steps:steps,res:res};
+}
+
+function ri(lo,hi){return lo+Math.floor(Math.random()*(hi-lo+1))}
+function gen(){
+  var L=+$('lvl').value,op=O.op;
+  for(var t=0;t<800;t++){
+    var b=ri(2,L),d=ri(2,L);
+    if(op!=='mul'&&b===d)continue;
+    var a=ri(1,b-1),c=ri(1,d-1),A=a*d,C=c*b,D=b*d;
+    if(op==='sum'&&A+C>D)continue;
+    if(op==='res'&&A<=C)continue;
+    if(op==='div'&&(A/C>12||A/C<0.25))continue;
+    O.a=a;O.b=b;O.c=c;O.d=d;return;
+  }
+  O.a=1;O.b=2;O.c=1;O.d=3;
+}
+function validate(a,b,c,d){
+  var v=[a,b,c,d];
+  for(var i=0;i<4;i++)if(!isFinite(v[i])||Math.floor(v[i])!==v[i]||v[i]<1)return 'Escribe números enteros positivos.';
+  if(b<2||d<2||b>9||d>9)return 'Los denominadores deben estar entre 2 y 9.';
+  if(a>=b||c>=d)return 'Usa fracciones propias (el numerador menor que el denominador) para que quepan en un papel.';
+  var op=O.op,A=a*d,C=c*b;
+  if(op!=='mul'&&b===d)return 'Con el mismo denominador ya se puede operar directamente; prueba con denominadores distintos.';
+  if(op==='sum'&&A+C>b*d)return 'Para este modelo la suma no puede pasar de 1 (un papel entero). Prueba con fracciones más pequeñas.';
+  if(op==='res'&&A<=C)return 'La primera fracción debe ser mayor que la segunda para que el resultado sea positivo.';
+  if(op==='div'&&A/C>12)return 'El cociente sale demasiado grande para dibujarlo. Prueba con otras fracciones.';
+  return '';
+}
+
+var cur=null;
+function render(){
+  var P=build();cur=P;O.res=P.res;
+  if(O.step>=P.steps.length)O.step=P.steps.length-1;
+  var S=P.steps[O.step];
+  $('opT').textContent=OPS[O.op].t;
+  $('osym').textContent=OPS[O.op].sym;
+  $('ia').value=O.a;$('ib').value=O.b;$('ic').value=O.c;$('id').value=O.d;
+  $('prob').setAttribute('data-tex',fr(O.a,O.b)+OPS[O.op].tx+fr(O.c,O.d)+'=\\;?');
+  var h='';
+  S.figs.forEach(function(f){
+    h+='<figure'+(f.wide?' class="w"':'')+'>'+f.svg+'<figcaption data-tex="'+f.cap.replace(/"/g,'&quot;')+'"></figcaption></figure>';
+  });
+  $('figs').innerHTML=h;
+  $('otxt').textContent=S.txt;
+  $('oeq').setAttribute('data-tex',S.eq);
+  var leg='';
+  if(O.op==='mul')leg='<span><i style="background:#f08c00"></i>lo coloreado (a/b)</span><span><i style="background:#1098ad"></i>lo que toca multiplicar</span>';
+  else if(O.op==='div')leg='<span><i style="background:#f08c00"></i>la fracción que dividimos</span><span><i style="background:#1098ad"></i>el divisor</span>';
+  else leg='<span><i style="background:#f08c00"></i>primera fracción</span><span><i style="background:#1098ad"></i>segunda fracción</span>'+(O.op==='res'?'<span><i style="background:#fffdf6"></i>✕ lo que se quita</span>':'');
+  $('leg').innerHTML=leg;
+  texIn($('p-op'));
+  var ch=$('ochips').children;
+  for(var i=0;i<ch.length;i++)ch[i].className='chip'+(i===O.step?' on':(i<O.step?' done':''));
+  $('oprev').disabled=O.step===0;
+  $('onext').textContent=O.step===P.steps.length-1?'Nuevo ejemplo':'Siguiente';
+}
+function setExample(){gen();O.step=0;$('warn').textContent='';clearAns();render()}
+function clearAns(){$('rn').value='';$('rd').value='';$('fb').textContent='';$('fb').className=''}
+
+/* controles */
+$('gen').addEventListener('click',setExample);
+$('lvl').addEventListener('change',setExample);
+['ia','ib','ic','id'].forEach(function(id){
+  $(id).addEventListener('input',function(){
+    var a=+$('ia').value,b=+$('ib').value,c=+$('ic').value,d=+$('id').value;
+    if($('ia').value===''||$('ib').value===''||$('ic').value===''||$('id').value==='')return;
+    var m=validate(a,b,c,d);
+    $('warn').textContent=m;
+    if(!m){O.a=a;O.b=b;O.c=c;O.d=d;O.step=0;clearAns();
+      var keep={ia:$('ia').value,ib:$('ib').value,ic:$('ic').value,id:$('id').value};
+      render();
+      for(var k in keep)$(k).value=keep[k];
+    }
+  });
+});
+$('onext').addEventListener('click',function(){
+  if(O.step>=cur.steps.length-1){setExample();return}
+  O.step++;render();
+});
+$('oprev').addEventListener('click',function(){if(O.step>0){O.step--;render()}});
+for(var i=0;i<4;i++){
+  (function(i){
+    var b=document.createElement('button');
+    b.className='chip';b.textContent=i+1;b.setAttribute('aria-label','Ir al paso '+(i+1));
+    b.addEventListener('click',function(){O.step=i;render()});
+    $('ochips').appendChild(b);
+  })(i);
+}
+$('chk').addEventListener('click',function(){
+  var n=$('rn').value,m=$('rd').value,fb=$('fb');
+  if(n===''){fb.className='no';fb.textContent='Escribe el numerador de tu resultado.';return}
+  var N=+n,M=m===''?1:+m;
+  if(!isFinite(N)||!isFinite(M)||M===0||Math.floor(N)!==N||Math.floor(M)!==M){fb.className='no';fb.textContent='Escribe números enteros (el denominador no puede ser 0).';return}
+  var ok=N*O.res.d===O.res.n*M;
+  if(!ok){fb.className='no';fb.textContent='Todavía no. Repasa los pasos del papel y vuelve a intentarlo.';return}
+  var red=gcd(Math.abs(N),Math.abs(M))===1;
+  fb.className='ok';
+  fb.textContent=red?'¡Correcto! Y además la fracción está simplificada.':'¡Bien! Es una fracción equivalente a la solución, pero aún se puede simplificar.';
+});
+
+/* pestañas */
+var HASH={eq:'equivalentes',sum:'suma',res:'resta',mul:'multiplicacion',div:'division'};
+var INV={};Object.keys(HASH).forEach(function(k){INV[HASH[k]]=k});
+function showTab(t,fromHash){
+  document.querySelectorAll('.tab').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-t')===t?'true':'false')});
+  $('p-eq').hidden=t!=='eq';
+  $('p-op').hidden=t==='eq';
+  if(t!=='eq'){
+    var changed=O.op!==t||!cur;
+    O.op=t;
+    if(changed)setExample();
+  }
+  if(!fromHash){try{location.hash=HASH[t]}catch(e){}}
+}
+document.querySelectorAll('.tab').forEach(function(b){
+  b.addEventListener('click',function(){showTab(b.getAttribute('data-t'))});
+});
+function fromHash(){
+  var h=(location.hash||'').replace('#','');
+  showTab(INV[h]||'eq',true);
+}
+window.addEventListener('hashchange',fromHash);
+fromHash();
+})();
+</script>
+</body>
+</html>
