@@ -62,7 +62,7 @@ details{font-size:.88rem;color:var(--mut);margin-top:6px}code{font-family:ui-mon
 </style>
 <section id="mine" hidden>
  <form id="form"><label for="expr"><b>f(x) =</b></label><input id="expr" value="x^2/(x-1)" autocomplete="off" autocapitalize="off" spellcheck="false">
-  <label>Eje X <select id="zoom"><option value="4">−4 a 4</option><option value="7" selected>−7 a 7</option><option value="12">−12 a 12</option><option value="20">−20 a 20</option></select></label>
+  <label>Eje X <select id="zoom"><option value="0" selected>automático</option><option value="4">−4 a 4</option><option value="7">−7 a 7</option><option value="12">−12 a 12</option><option value="20">−20 a 20</option></select></label>
   <button type="submit">Dibujar</button></form>
  <div id="prev" aria-live="polite"></div><div id="err" role="alert"></div>
  <div class="row"><span class="def">Prueba:</span><button type="button" data-ex="x^3-3x">x^3-3x</button><button type="button" data-ex="(2x+1)/(x-2)">(2x+1)/(x-2)</button><button type="button" data-ex="sqrt(9-x^2)">sqrt(9-x^2)</button><button type="button" data-ex="ln(x+3)">ln(x+3)</button><button type="button" data-ex="|x^2-4|">|x^2-4|</button><button type="button" data-ex="2^x-4">2^x-4</button><button type="button" data-ex="cos(2x)">cos(2x)</button></div>
@@ -287,7 +287,7 @@ function compile(n){
   const a=compile(n.a);
   if(n.o==='neg')return x=>-a(x);if(n.o==='fn'){const f=FN[n.f];return x=>f(a(x))}
   const b=compile(n.b);
-  return {'+':x=>a(x)+b(x),'-':x=>a(x)-b(x),'*':x=>a(x)*b(x),'/':x=>{const d=b(x);return d===0?NaN:a(x)/d},'^':x=>rpow(a(x),b(x))}[n.o];
+  return {'+':x=>a(x)+b(x),'-':x=>a(x)-b(x),'*':x=>a(x)*b(x),'/':x=>{const d=b(x);return d===0?NaN:a(x)/d},'^':hasX(n.b)?x=>{const u=a(x),v=b(x);return u<0||(u===0&&v<=0)?NaN:Math.pow(u,v)}:x=>rpow(a(x),b(x))}[n.o];
 }
 const PREC={'+':1,'-':1,neg:2,'*':3,'/':9,'^':5};
 function toTex(n){
@@ -321,11 +321,11 @@ function critical(n,out=[]){
   return out;
 }
 /* ---------- análisis numérico ---------- */
-const R=50, SEP=String.raw`,\;`, fin=Number.isFinite;
+const SEP=String.raw`,\;`, fin=Number.isFinite;
 const gold=(f,a,b,s)=>{const k=.6180339887;let c=b-k*(b-a),d=a+k*(b-a);for(let i=0;i<70;i++){if(s*f(c)>s*f(d)){b=d}else a=c;c=b-k*(b-a);d=a+k*(b-a)}return (a+b)/2};
-function roots(g){
-  const out=[],h=.01,Q=49.5;let pv=g(-Q),px=-Q,ppv=NaN;
-  for(let i=1;i<=2*Q/h;i++){const x=(i-Q/h)*h,v=g(x);
+function roots(g,R){
+  const out=[],h=.01,Q=R-.5;let pv=g(-Q),px=-Q,ppv=NaN;
+  for(let x=Math.round((-Q+h)*100)/100;x<=Q;x=Math.round((x+Math.max(h,Math.abs(x)/2000))*100)/100){const v=g(x);
     if(v===0)out.push(x);
     else if(fin(v)&&fin(pv)&&pv*v<0){let a=px,b=x,fa=pv;for(let k=0;k<60;k++){const m=(a+b)/2,q=g(m);if(q*fa<=0)b=m;else{a=m;fa=q}}out.push((a+b)/2)}
     else if(fin(ppv)&&fin(v)&&Math.abs(pv)<Math.abs(ppv)&&Math.abs(pv)<Math.abs(v)&&pv*v>0&&pv*ppv>0){const m=gold(t=>Math.abs(g(t)),px-h,x,-1);if(Math.abs(g(m))<1e-9)out.push(m)}
@@ -379,18 +379,19 @@ function findPeriod(ast,f){
   const c=[...new Set(bases.flatMap(b=>[b/2,b,2*b,3*b,4*b,6*b]))].sort((a,b)=>a-b);
   return c.find(t=>{let n=0;for(let x=-9.87;x<10;x+=.0937){const a=f(x),b=f(x+t);if(fin(a)!==fin(b))return false;if(fin(a)){n++;if(Math.abs(a-b)>1e-7*Math.max(1,Math.abs(a)))return false}}return n>20})||null;
 }
-function analyze(src,L){
+function analyzeAt(src,L,R){
   const ast=parse(src),raw=compile(ast);
   const f=x=>{const y=raw(x);return y};
   const val0=x=>{const y=raw(x);return fin(y)?y:null};
   /* puntos de ruptura */
-  let br=critical(ast).flatMap(roots).map(c=>nice(c).v).sort((a,b)=>a-b);
+  let br=critical(ast).flatMap(g=>roots(g,R)).map(c=>nice(c).v).sort((a,b)=>a-b);
   br=br.filter((c,i)=>!i||c-br[i-1]>1e-6);
   if(br.length>260)throw Error('Esta función tiene demasiados puntos singulares para analizarla.');
   const ends=[-Infinity,...br,Infinity];
   const segs=[];
   for(let i=0;i<ends.length-1;i++){const a=ends[i],b=ends[i+1],lo=Math.max(a,-R),hi=Math.min(b,R);
-    if([.5,.25,.75,.02,.98].filter(t=>val0(lo+(hi-lo)*t)!==null).length>=1)segs.push({a,b})}
+    const probes=[lo+(hi-lo)*.5,lo+(hi-lo)*.02,lo+(hi-lo)*.98,lo+1e-3,lo+1,lo+10,hi-1e-3,hi-1,hi-10,.37,-.37].filter(t=>t>a&&t<b);
+    if(probes.some(t=>val0(t)!==null))segs.push({a,b})}
   /* puntos frontera */
   const info=new Map();
   for(const c of br){const l=segs.some(s=>s.b===c),r_=segs.some(s=>s.a===c);let fc=val0(c);if(fc!==null)fc=nice(fc).v;
@@ -414,12 +415,14 @@ function analyze(src,L){
   const period=findPeriod(ast,f);
   const tail={'-1':atInf(f,-1),1:atInf(f,1)};
   /* monotonía */
+  const mid=(a,b)=>fin(a)&&fin(b)?(a+b)/2:fin(a)?a+1.37:fin(b)?b-1.37:.37;
   const runs=[];
   const many=br.length>20;
   for(const p of cont){
     if(many&&(p.a===-Infinity||p.b===Infinity))continue;
-    const lo=Math.max(p.a,-R),hi=Math.min(p.b,R),n=Math.max(60,Math.ceil((hi-lo)*300)),h=(hi-lo)/n,xs=[],ys=[];
-    for(let i=0;i<=n;i++){const x=i===0?lo+h*1e-4:i===n?hi-h*1e-4:lo+h*i,y=raw(x);if(fin(y)){xs.push(x);ys.push(y)}}
+    const lo=Math.max(p.a,-R),hi=Math.min(p.b,R),h=Math.min(1/300,(hi-lo)/60),xs=[],ys=[];
+    const put=x=>{const y=raw(x);if(fin(y)){xs.push(x);ys.push(y)}};
+    put(lo+h*1e-4);for(let x=lo+h;x<hi-h/2;x+=Math.max(h,Math.abs(x)/3000))put(x);put(hi-h*1e-4);
     let rs=[];
     for(let i=1;i<xs.length;i++){const d=ys[i]-ys[i-1],s=Math.abs(d)<=4e-15*Math.max(1,Math.abs(ys[i]))?0:Math.sign(d);
       const q=rs[rs.length-1];if(q&&q.m===s){q.j=i;q.last=Math.abs(d)}else rs.push({m:s,i:i-1,j:i,first:Math.abs(d),last:Math.abs(d)})}
@@ -435,7 +438,7 @@ function analyze(src,L){
     for(let k=1;k<list.length;k++){const u=list[k-1],w=list[k];let c=xs[w.i];
       if(u.m&&w.m)c=gold(raw,xs[Math.max(0,u.j-1)],xs[Math.min(xs.length-1,w.i+1)],u.m);
       else c=(xs[u.j]+xs[w.i])/2;
-      const near=p.inner.find(t=>Math.abs(t-c)<3*h);cuts.push(near!==undefined?near:nice(c).v)}
+      const near=p.inner.find(t=>Math.abs(t-c)<3*Math.max(h,Math.abs(c)/3000));cuts.push(near!==undefined?near:nice(c).v)}
     cuts.push(p.b);
     list.forEach((q,k)=>runs.push({a:cuts[k],b:cuts[k+1],m:q.m,p}));
   }
@@ -455,7 +458,7 @@ function analyze(src,L){
     if(c===p.b)return [p.cb?info.get(c).fc:info.get(c).l,p.cb];
     return [nice(raw(c)).v,true]};
   for(const q of runs){let [u,cu]=endv(q,q.a),[w,cw]=endv(q,q.b);
-    if(q.m===0){const y=nice(raw((Math.max(q.a,-R)+Math.min(q.b,R))/2)).v;iv.push([y,y,true,true]);continue}
+    if(q.m===0){const y=nice(raw(mid(q.a,q.b))).v;iv.push([y,y,true,true]);continue}
     if(u>w){[u,w]=[w,u];[cu,cw]=[cw,cu]}
     iv.push([u,w,cu&&fin(u),cw&&fin(w)])}
   for(const i of info.values())if(i.fc!==null)iv.push([i.fc,i.fc,true,true]);
@@ -470,7 +473,7 @@ function analyze(src,L){
   const zeros=[],zint=[];
   const addz=c=>{if(!zeros.some(z=>Math.abs(z[0]-c)<1e-4)&&!zint.some(([a,b])=>c>a&&c<b))zeros.push([c,nice(c).txt])};
   for(const q of runs){const lo=Math.max(q.a,-R),hi=Math.min(q.b,R);
-    if(q.m===0){if(Math.abs(raw((lo+hi)/2))<1e-12)zint.push([q.a,q.b]);continue}
+    if(q.m===0){if(Math.abs(raw(mid(q.a,q.b)))<1e-12)zint.push([q.a,q.b]);continue}
     let a=lo+1e-9,b=hi-1e-9,fa=raw(a),fb=raw(b);
     if(fa*fb<0){for(let k=0;k<70;k++){const m=(a+b)/2,v=raw(m);if(v*fa<=0)b=m;else{a=m;fa=v}}addz(nice((a+b)/2).v)}
     for(const c of [q.a,q.b].filter(fin)){const v=val0(c);if(v!==null&&Math.abs(v)<1e-9)addz(c)}}
@@ -497,6 +500,7 @@ function analyze(src,L){
     if(a!==null){cnt++;const t=1e-8*Math.max(1,Math.abs(a));if(Math.abs(a-b)>t)even=false;if(Math.abs(a+b)>t)odd=false}}
   for(const c of br){const a=val0(c),b=val0(-c);if((a===null)!==(b===null)){even=odd=false}}
   const par=!cnt?null:even?'par':odd?'impar':null;
+  const extTotal=mx.length+mn.length;
   /* extremos absolutos */
   const lim=(v,att,list)=>fin(v)?{v,att,xs:att?[...new Set([...list.filter(e=>Math.abs(e[1]-v)<1e-6).map(e=>e[0]),...br.filter(c=>info.get(c).fc===v)])].filter(c=>Math.abs(val0(c)-v)<1e-5):[]}:null;
   const top=range[range.length-1],bot=range[0];
@@ -507,7 +511,7 @@ function analyze(src,L){
   const qt=t=>sample.length?sample[Math.floor(t*(sample.length-1))]:0;
   const keys=[0,...mx.filter(e=>Math.abs(e[0])<=L).map(e=>e[1]),...mn.filter(e=>Math.abs(e[0])<=L).map(e=>e[1]),...ha];
   let y0=Math.min(qt(.07),...keys),y1=Math.max(qt(.93),...keys);
-  y0=Math.max(y0,-40);y1=Math.min(y1,40);const pad=Math.max(1,(y1-y0)*.15);y0-=pad;y1+=pad;
+  const cap_=L>20?2e6:Math.max(40,...keys.map(k=>Math.abs(k)*1.3));y0=Math.max(y0,-cap_);y1=Math.min(y1,cap_);const pad=Math.max(1,(y1-y0)*.15);y0-=pad;y1+=pad;
   if(y1-y0<4){const m=(y0+y1)/2;y0=m-2;y1=m+2}
   /* textos */
   const open=(c,closed)=>closed&&fin(c);
@@ -527,7 +531,7 @@ function analyze(src,L){
   const mono=[[1,'Creciente'],[-1,'Decreciente'],[0,'Constante']].map(([m,n])=>{const l=byDir(m);return l.length?`${n}: $${union(l.map(q=>I_(q.a,q.b)))}$<br>`:''}).join('');
   const pts=l=>{const s=close(l,6,e=>e[0]);return s.map(e=>`(${T(e[0])},${T(e[1])})`).join(SEP)+(l.length>s.length?',\\dots':'')};
   const signs=s=>{const l=[];for(const p of cont){const cuts=[p.a,...zeros.map(z=>z[0]).filter(z=>z>p.a&&z<p.b),...zint.flat().filter(z=>z>p.a&&z<p.b),p.b].sort((a,b)=>a-b);
-      for(let i=0;i<cuts.length-1;i++){const a=cuts[i],b=cuts[i+1],m=(Math.max(a,-R)+Math.min(b,R))/2,v=val0(m);if(v!==null&&Math.sign(Math.abs(v)<1e-12?0:v)===s){const z=l[l.length-1];if(z&&z.b===a&&val0(a)!==null&&Math.sign(val0(a))===s)z.b=b;else l.push({a,b})}}}
+      for(let i=0;i<cuts.length-1;i++){const a=cuts[i],b=cuts[i+1],m=mid(a,b),v=val0(m);if(v!==null&&Math.sign(Math.abs(v)<1e-12?0:v)===s){const z=l[l.length-1];if(z&&z.b===a&&val0(a)!==null&&Math.sign(val0(a))===s)z.b=b;else l.push({a,b})}}}
     return l.length?union(l.map(q=>I_(q.a,q.b))):''};
   const f0=val0(0),pos=signs(1),neg=signs(-1);
   const zx=zeros.length?`$x=${zeros.length>7?close(zeros,7,z=>z[0]).map(z=>T(z[0])).join(',\\,')+',\\dots':zeros.map(z=>T(z[0])).join(',\\,')}$`:(zint.length?'':'no lo corta');
@@ -555,7 +559,49 @@ function analyze(src,L){
   const pieces=cont.map(p=>({a:p.a,b:p.b,f:p.f,ca:p.ca,cb:p.cb}));
   for(const [c,i] of info)if(i.fc!==null&&!pieces.some(p=>(c>p.a&&c<p.b)||(c===p.a&&p.ca)||(c===p.b&&p.cb)))pieces.push({a:c,b:c,f:()=>i.fc,ca:true,cb:true});
   pieces.sort((a,b)=>a.a-b.a);
-  return {id:'mia',name:`f(x)=${toTex(ast)}`,win,pieces,range,zeros,mono:runs.map(q=>[q.a,q.b,q.m]),mx,mn,sup,inf,disc,va,ha,oa,par,T:period,Tn:period?nice(period).txt:'',sol};
+  return {id:'mia',many,extN:extTotal,oscila:!period&&extTotal>12&&(tail[-1]===null||tail[1]===null),dom:dom,name:`f(x)=${toTex(ast)}`,win,pieces,range,zeros,mono:runs.map(q=>[q.a,q.b,q.m]),mx,mn,sup,inf,disc,va,ha,oa,par,T:period,Tn:period?nice(period).txt:'',sol};
+}
+
+/* ---------- autocomprobación: contrasta lo afirmado con valores de f ---------- */
+function verify(F,src,L){
+  const f=compile(parse(src)),val=x=>{const y=f(x);return fin(y)?y:null},bad=new Set();
+  const pts=[];for(let x=-L+.00863;x<L;x+=L/509)pts.push(x);
+  /* lejos del origen, salvo si la función se repite o tiene infinitos puntos singulares */
+  if(!F.T)for(const m of [53.7,77.3,123.4,431.7,997.3,5003.1,99991.7])pts.push(m,-m);
+  const tol=y=>1e-3*Math.max(1,Math.abs(y));
+  for(const x of pts){const y=val(x);if(y===null)continue;
+    const far=Math.abs(x)>49;if(far&&F.many){if(F.range.every(([a,b])=>y<a-tol(y)||y>b+tol(y)))bad.add('rec');continue}
+    if(!F.pieces.some(p=>x>p.a-1e-6&&x<p.b+1e-6))bad.add('dom');
+    if(Math.abs(y)<1e12&&!F.range.some(([a,b])=>y>=a-tol(y)&&y<=b+tol(y)))bad.add('rec');
+    const h=Math.abs(x)*1e-4+1e-4,z=val(x+h),q=F.mono.find(([a,b])=>x>a+1e-3&&x+h<b-1e-3);
+    if(z!==null&&q&&!(far&&F.extN>12)&&Math.abs(z-y)>1e-9*Math.max(1,Math.abs(y))&&Math.sign(z-y)!==q[2])bad.add('mon');
+    if(!far&&z!==null&&y*z<0&&q&&!F.zeros.some(e=>e[0]>=x-h&&e[0]<=x+2*h))bad.add('cor');
+    if(F.par){const w=val(-x);if(w===null||Math.abs(w-(F.par==='par'?y:-y))>1e-6*Math.max(1,Math.abs(y)))bad.add('sim')}}
+  return bad;
+}
+const AVISO='<p><b>No puedo asegurar este resultado.</b></p>';
+function analyze(src,L){
+  const auto=!L;let F,bad,err;
+  for(const R of [50,1000,100000]){
+    try{const G=analyzeAt(src,L||7,R),b=verify(G,src,L||7);if(!F||b.size<bad.size){F=G;bad=b;F.R=R}}catch(e){err=e}
+    if(F&&(!bad.size||F.T||F.many||F.oscila))break;
+  }
+  if(!F)throw err;
+  if(auto){
+    /* ventana que deje a la vista los puntos importantes */
+    const pts=[...F.zeros,...F.mx,...F.mn,...F.disc].map(e=>e[0]).concat(F.pieces.flatMap(p=>[p.a,p.b])).filter(fin).map(Math.abs);
+    const far=F.T||F.many||F.oscila||F.extN>12?0:Math.max(0,...pts);
+    const L2=far<=6.5?7:Math.min(1000,Math.ceil(far*1.25));
+    if(L2!==7){const G=analyzeAt(src,L2,F.R);G.R=F.R;bad=verify(G,src,L2);F=G}
+  }
+  /* qué apartados dependen de algo que ha fallado */
+  const why={dom:['dom','cor','con'],rec:['rec','aco','abs'],mon:['mon','ext','rec','aco','abs'],cor:['cor'],sim:['sim']};
+  const unsure=new Map();
+  for(const k of bad)for(const s of why[k])unsure.set(s,'La comprobación automática no coincide con los valores de la función. Estúdialo a partir de la expresión algebraica.');
+  if(F.oscila)for(const s of ['rec','mon','ext','aco','abs','per','asi'])unsure.set(s,'La función oscila infinitas veces sin repetirse: con muestras no se puede decidir. Observa la gráfica y razónalo con la expresión.');
+  for(const [s,t] of unsure)F.sol[s]=AVISO+'<p>'+t+'</p>';
+  F.unsure=unsure;
+  return F;
 }
 </script>
 <script>
@@ -634,7 +680,8 @@ function marks(){
   }
   if(feat==='rec'||feat==='aco'||feat==='abs'){
     const seg=(lo,hi,c)=>line(ay,Yc(lo),ay,Yc(hi),c,7);
-    if(full()){
+    const sure=!(F.unsure&&F.unsure.has(feat));
+    if(full()&&sure){
       for(const [lo,hi,cl,ch] of F.range){
         s+=seg(Math.max(lo,y0),Math.min(hi,y1),'ok');
         if(hi>y1)s+=text(ay+28,Y(y1)+4,'↑ +∞','ok','start');
@@ -649,7 +696,7 @@ function marks(){
       if(hi>=y0&&lo<=y1)s+=seg(Math.max(lo,y0),Math.min(hi,y1),'ok')+(hi-lo<1e-6?dot(ay,Y(lo),'ok',true,4):'');
     }
     s+=guideY();
-    if(feat!=='rec'&&full()){
+    if(feat!=='rec'&&full()&&sure){
       const hl=(b,nameA,nameB,c)=>{if(!b)return '';const lab=feat==='abs'?(b.att?nameB:''):nameA;
         if(!lab)return '';let o=line(X(x0),Y(b.v),X(x1),Y(b.v),c,2,'9 5')+text(X(x1)-4,Y(b.v)-7,`${lab}: ${fmt(b.v)}`,c,'end');
         if(feat==='abs'||b.att)for(const u of b.xs)o+=dot(X(u),Y(b.v),c,true,6);return o};
@@ -711,7 +758,7 @@ function draw(){
   const [x0,x1,y0,y1]=F.win;
   let s=`<defs><clipPath id="clip"><rect x="0" y="${Y(y1)}" width="${W}" height="${Y(y0)-Y(y1)}"/></clipPath></defs>`;
   const narrow=W<520;
-  const nstep=r=>[1,2,5,10,20].find(k=>r/k<=(narrow?9:16))||20, stx=nstep(x1-x0), sty=[1,2,5,10,20].find(k=>(y1-y0)/k<=16)||20;
+  const nstep=r=>[1,2,5,10,20,50,100,200].find(k=>r/k<=(narrow?9:16))||500, stx=nstep(x1-x0), sty=[1,2,5,10,20,50,100,200,500,1e3,2e3,5e3,1e4,2e4,5e4,1e5,2e5,5e5].find(k=>(y1-y0)/k<=16)||1e6;
   for(let i=Math.ceil(x0/stx)*stx;i<=x1;i+=stx)s+=line(X(i),Y(y0),X(i),Y(y1),'grid')+(i?`<text x="${X(i)}" y="${Y(0)+38}" fill="var(--mut)" font-size="11" text-anchor="middle">${fmt(i)}</text>`:'');
   for(let j=Math.ceil(y0/sty)*sty;j<=y1;j+=sty)s+=line(X(x0),Y(j),X(x1),Y(j),'grid')+(j?`<text x="${X(0)-7}" y="${Y(j)+4}" fill="var(--mut)" font-size="11" text-anchor="end">${fmt(j)}</text>`:'');
   s+=line(X(x0),Y(0),X(x1),Y(0),'ink',1.5)+line(X(0),Y(y0),X(0),Y(y1),'ink',1.5)+text(W-10,Y(0)-8,'X','ink','end')+text(X(0)+12,Y(y1)+2,'Y');
