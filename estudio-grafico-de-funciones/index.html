@@ -38,6 +38,28 @@ h2{font-size:1.05rem;margin:2px 0 6px}
 #sol{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
 .katex-display{margin:.5em 0;overflow-x:auto;overflow-y:hidden}
 .katex{font-size:1.05em}
+#ptsbox{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+#ptsbox .gold{font-size:.86rem;color:var(--mut);margin:0 0 8px}
+#ptsbox .gold b.bx{color:var(--acc)}#ptsbox .gold b.by{color:var(--warm)}
+#ptsbox .seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+#ptsbox .seg button{flex:1;min-width:130px}
+#ptsbox ol.pst{margin:6px 0 8px;padding-left:20px;font-size:.88rem;color:var(--mut)}
+#ptsbox ol.pst li{margin:2px 0}
+#ptsbox details{margin-top:8px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--ink)}
+#ptsbox summary{cursor:pointer;font-weight:600;font-size:.92rem}
+#ptsbox ol.errs{padding-left:20px;margin:6px 0 2px;font-size:.86rem}
+#ptsbox ol.errs li{margin:4px 0;color:var(--mut)}#ptsbox ol.errs li b{color:var(--ink)}
+#ptsbox ol.errs li.flash{outline:2px solid var(--warm);border-radius:4px}
+#qsc{font-size:.85rem;color:var(--mut);margin:6px 0}
+#qpr{margin:6px 0}
+#qo{display:grid;gap:6px;margin:6px 0}
+#qo button{text-align:left;font-size:.95rem;min-height:40px}
+#qo button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+#qo button.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+#qf{font-size:.9rem;margin:6px 0}
+#qf .okm{color:var(--ok);font-weight:600}#qf .kom{color:var(--bad);font-weight:600}
+table.pt{border-collapse:collapse;width:100%;font-size:.88rem;margin:4px 0}
+table.pt th,table.pt td{border:1px solid var(--line);padding:3px 6px;text-align:center}
 </style>
 <main>
 <style>
@@ -87,6 +109,26 @@ details{font-size:.88rem;color:var(--mut);margin-top:6px}code{font-family:ui-mon
   <div id="now" aria-live="off"></div>
   <button id="show">Ver solución</button>
   <div id="sol" hidden></div>
+   <div id="ptsbox" hidden>
+    <p class="gold"><b class="bx">Eje horizontal = entrada x</b> · <b class="by">eje vertical = salida f(x)</b> · el punto es (x, f(x)).</p>
+    <div class="seg" role="group" aria-label="Sentido de la lectura"><button id="m1" aria-pressed="true">x → f(x)</button><button id="m2" aria-pressed="false">f(x) = k → x</button></div>
+    <div class="ctrl" id="kctrl" hidden><label for="sk">Altura <b>k</b> = <span id="kvv"></span></label><input type="range" id="sk" aria-label="Valor de k"></div>
+    <ol class="pst" id="pst"></ol>
+    <details id="errs"><summary>⚠️ Errores habituales al leer una gráfica</summary>
+     <ol class="errs">
+      <li><b>Dar la x en vez de f(x).</b> La x es la entrada (eje horizontal); la imagen es la altura de la curva sobre esa x.</li>
+      <li><b>Cambiar el orden del punto.</b> Es siempre (x, f(x)); si f(3)=0, el punto es (3, 0) y no (0, 3).</li>
+      <li><b>Confundir f(a)=? con f(x)=b.</b> En f(a) se entra por el eje horizontal (vertical desde a); en f(x)=b se entra por el vertical (horizontal desde b) y puede haber varias x.</li>
+      <li><b>Contar cuadrados sin mirar la escala.</b> Cada eje tiene sus números: léelos, no cuentes cuadros.</li>
+      <li><b>Creer que una x puede tener dos imágenes.</b> Test de la recta vertical: no puede cortar la gráfica más de una vez. Lo contrario sí vale: varias x pueden compartir imagen.</li>
+      <li><b>Leer el círculo vacío de un salto.</b> Vale el círculo relleno; el vacío no pertenece a la gráfica.</li>
+      <li><b>Dar valor donde no hay imagen.</b> Si la vertical no corta la gráfica, f(x) no existe: no es 0 ni infinito.</li>
+      <li><b>Creer que f(a+b)=f(a)+f(b).</b> Suma primero dentro del paréntesis y después busca f en la gráfica.</li>
+     </ol></details>
+    <details id="prac"><summary>✍️ Practica con esta función</summary>
+     <div id="qsc"></div><div id="qpr"></div><div id="qo"></div><div id="qf" aria-live="polite"></div><button id="qnx" hidden>Siguiente pregunta →</button>
+    </details>
+   </div>
  </aside>
 </div>
 </main>
@@ -606,6 +648,7 @@ function analyze(src,L){
 </script>
 <script>
 const FEATS=[
+['pts','Análisis de puntos de la gráfica',r`Cada $x$ del eje horizontal (entrada) tiene como mucho una imagen $f(x)$: la altura de la gráfica sobre ella. El punto es $(x,\,f(x))$. También puedes ir al revés: dado $f(x)=k$, ¿qué $x$ la cumplen?`],
 ['dom','Dominio',r`Valores de $x$ que tienen imagen. Se proyecta la gráfica sobre el eje $X$.`],
 ['rec','Recorrido',r`Valores que toma $y=f(x)$. Se proyecta la gráfica sobre el eje $Y$.`],
 ['cor','Cortes y signo',r`Corte con $X$: $f(x)=0$. Corte con $Y$: $x=0$. Signo: ¿el coche va por encima o por debajo del eje?`],
@@ -748,6 +791,7 @@ function marks(){
     if(m!==null){s+=line(X(u),Yc(m),X(u),ax,'vio',1.5,'5 4');
       if(y!==null)s+=line(X(x),Yc(y),X(u),Yc(m),Math.abs(y-m)<1e-6?'ok':'bad',2.5,'7 4')}
   }
+  if(feat==='pts')s+=ptsMarks();
   return s;
 }
 const step=()=>F.T||shift;
@@ -768,13 +812,13 @@ function draw(){
   s+=marks();
   if(feat==='sim')s+=drawCar(-x,'vio');
   if(feat==='per')s+=drawCar(other(),'vio');
-  s+=drawCar(x,'acc');
+  if(!qzHide())s+=drawCar(x,'acc');
   svg.innerHTML=s;
   $('sx').value=Math.round((x-x0)/(x1-x0)*1000);
   now();
   const box=$('sol');const show=full();
-  const key=F.name+F.win[1]+feat+show;
-  if(box.dataset.key!==key){box.dataset.key=key;box.hidden=!show;box.innerHTML=show?'<h2>Solución</h2>'+F.sol[feat]:'';tex(box);
+  const key=F.name+F.win[1]+feat+show+(feat==='pts'?pmode+kv:'');
+  if(box.dataset.key!==key){box.dataset.key=key;box.hidden=!show;box.innerHTML=show?'<h2>Solución</h2>'+(feat==='pts'?solPts():F.sol[feat]):'';tex(box);
     $('show').textContent=sol?'Ocultar solución':'Ver solución'}
 }
 function now(){
@@ -797,15 +841,17 @@ function now(){
   if(feat==='asi'){if(y===null)m='Fuera del dominio.';else{
       const va=F.va.find(a=>Math.abs(x-a)<1);if(va!==undefined)m=`Cerca de $x=${n(va)}$ el coche se dispara hacia $${y>0?'+':'-'}\\infty$.`;
       else if(F.ha.length)m=`Distancia a la recta horizontal: $${n(Math.abs(y-F.ha[0]))}$`;else m='Busca si el coche se pega a alguna recta.'}}
+  if(feat==='pts')[t,m]=ptsNow(y,xs,n);
   const key=t+m;const el=$('now');if(el.dataset.key!==key){el.dataset.key=key;el.innerHTML=t+'<br>'+m;tex(el)}
 }
-const LEG={dom:[['ok','en el dominio'],['bad','fuera del dominio']],rec:[['ok','recorrido (eje Y)']],cor:[['ok','f > 0'],['warm','f < 0'],['acc','cortes']],
+const LEG={pts:[['acc','x (entrada)'],['warm','f(x) (salida)'],['ok','punto de la gráfica']],dom:[['ok','en el dominio'],['bad','fuera del dominio']],rec:[['ok','recorrido (eje Y)']],cor:[['ok','f > 0'],['warm','f < 0'],['acc','cortes']],
 con:[['ok','continua'],['bad','discontinuidad']],mon:[['ok','creciente'],['bad','decreciente'],['flat','constante']],ext:[['bad','máximo'],['vio','mínimo']],
 aco:[['bad','supremo'],['vio','ínfimo']],abs:[['bad','máximo absoluto'],['vio','mínimo absoluto']],sim:[['acc','coche en x'],['vio','coche en −x']],per:[['acc','coche en x'],['vio','coche desplazado'],['warm','T']],asi:[['vio','asíntota']]};
 function setup(){
   const d=FEATS.find(f=>f[0]===feat);$('ftitle').textContent=d[1];$('def').innerHTML=d[2];tex($('def'));
   $('legend').innerHTML=LEG[feat].map(([c,l])=>`<span><i style="background:var(--${c})"></i>${l}</span>`).join('');
   $('pctrl').hidden=!(feat==='per'&&!F.T);
+  ptsUI();
   const sp=$('sp');sp.min=.5;sp.max=(F.win[1]-F.win[0])/2;sp.step=.1;sp.value=shift;$('pv').textContent='T = '+fmt(shift);
   [...$('fns').children].forEach((b,i)=>b.setAttribute('aria-pressed',i<FUNCS.length?FUNCS[i]===F:F.id==='mia'));
   [...$('feats').children].forEach((b,i)=>b.setAttribute('aria-pressed',FEATS[i][0]===feat));
@@ -844,6 +890,182 @@ $('sp').oninput=e=>{shift=+e.target.value;$('pv').textContent='T = '+fmt(shift);
 const drag=e=>{const r_=svg.getBoundingClientRect();const px=(e.clientX-r_.left)*W/r_.width;go(F.win[0]+(px-20)/(W-40)*(F.win[1]-F.win[0]))};
 let down=false;svg.onpointerdown=e=>{down=true;stop();svg.setPointerCapture(e.pointerId);drag(e)};
 svg.onpointermove=e=>down&&drag(e);svg.onpointerup=svg.onpointercancel=()=>down=false;
+
+/* ===== Análisis de puntos de la gráfica ===== */
+let pmode='dir',kv=0,qz=null,PQ={ok:0,tot:0,last:''};
+const BLU='#3b82f6',ORG='#f97316';
+const tcol=(c,t)=>`\\textcolor{${c}}{${t}}`;
+const nt=v=>fmt(v).replace(',','{,}').replace('−','-');
+const isHalf=v=>Math.abs(v*2-Math.round(v*2))<1e-9;
+const qzHide=()=>qz&&!qz.done;
+const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+const sameSet=(a,b)=>a.length===b.length&&a.every((v,i)=>Math.abs(v-b[i])<1e-6);
+/* x tales que f(x)=k dentro de la ventana dibujada */
+function solveK(k){
+  const [a,b]=F.win,N=1600,out=[];let pv=null;
+  for(let i=0;i<=N;i++){
+    const v=a+(b-a)*i/N,pc=pieceAt(v);
+    if(!pc){pv=null;continue}
+    const g0=pc.f(v)-k,g=Math.abs(g0)<1e-9?0:g0;
+    if(g===0)out.push(v);
+    else if(pv&&pv.p===pc&&pv.g!==0&&pv.g*g<0){
+      let lo=pv.v,hi=v,gl=pv.g;
+      for(let j=0;j<50;j++){const m=(lo+hi)/2,gm=pc.f(m)-k;if(gl*gm<=0)hi=m;else{lo=m;gl=gm}}
+      out.push((lo+hi)/2);
+    }
+    pv={v,p:pc,g};
+  }
+  for(const e of [...F.mx,...F.mn])if(Math.abs(e[1]-k)<1e-9&&e[0]>=a&&e[0]<=b)out.push(e[0]);
+  for(const pc of F.pieces)for(const [e,c] of [[pc.a,pc.ca],[pc.b,pc.cb]])if(c&&isFinite(e)&&e>=a&&e<=b&&Math.abs(pc.f(e)-k)<1e-9)out.push(e);
+  out.sort((m,n)=>m-n);
+  const r=[];for(const v of out)if(!r.length||Math.abs(v-r[r.length-1])>(b-a)/600)r.push(Math.round(v*1000)/1000);
+  return r;
+}
+function dirLayer(xv){
+  const [x0,x1,y0,y1]=F.win,ax=Y(0),ay=X(0),y=val(xv);
+  let s=dot(X(xv),ax,'acc')+text(X(xv),ax-12,'x = '+fmt(xv),'acc');
+  if(y===null)return s+line(X(xv),Y(y0),X(xv),Y(y1),'bad',2.5,'6 4')+text(Math.max(70,Math.min(W-70,X(xv))),Y(y1)+22,'no existe f('+fmt(xv)+')','bad');
+  s+=line(X(xv),ax,X(xv),Yc(y),'acc',2.5,'6 4');
+  if(y>=y0&&y<=y1)s+=line(X(xv),Y(y),ay,Y(y),'warm',2.5,'6 4')+dot(ay,Y(y),'warm')+text(ay+10,Y(y)-9,'f('+fmt(xv)+') = '+fmt(y),'warm','start')+dot(X(xv),Y(y),'ok',true,6);
+  return s;
+}
+function invLayer(k){
+  const [x0,x1]=F.win,ax=Y(0),ay=X(0);
+  let s=line(X(x0),Y(k),X(x1),Y(k),'warm',2.5,'6 4')+dot(ay,Y(k),'warm')+text(ay+10,Y(k)-9,'k = '+fmt(k),'warm','start');
+  for(const r of solveK(k))s+=line(X(r),Y(k),X(r),ax,'acc',2,'6 4')+dot(X(r),ax,'acc')+text(X(r),ax-12,fmt(r),'acc')+dot(X(r),Y(k),'ok',true,6);
+  return s;
+}
+function ptsMarks(){
+  const ax=Y(0),ay=X(0);
+  if(qz){
+    if(!qz.done){
+      if(qz.type==='val')return dot(X(qz.a),ax,'acc')+text(X(qz.a),ax-12,'x = '+fmt(qz.a),'acc');
+      if(qz.type==='sol')return dot(ay,Y(qz.k),'warm')+text(ay+10,Y(qz.k)-9,'k = '+fmt(qz.k),'warm','start');
+      return dot(X(qz.p),Y(qz.q),'vio',true,6)+text(X(qz.p)+9,Y(qz.q)-9,'P','vio','start');
+    }
+    if(qz.type==='val')return dirLayer(qz.a);
+    if(qz.type==='sol')return invLayer(qz.k);
+    return dirLayer(qz.p)+dot(X(qz.p),Y(qz.q),'vio',true,6)+text(X(qz.p)+9,Y(qz.q)-9,'P','vio','start');
+  }
+  return pmode==='dir'?dirLayer(x):invLayer(kv);
+}
+function ptsNow(y,xs,n){
+  if(qz)return [qzHide()?'<b>Practica</b>':'<b>Lectura correcta</b>',qzHide()?'Lee la gráfica y responde en el panel de abajo.':'Mira lo que se ha marcado en la gráfica.'];
+  const [,,y0,y1]=F.win;
+  if(pmode==='inv'){
+    const r=solveK(kv);
+    return [`$f(x)=${tcol(ORG,nt(kv))}$`,
+      (r.length?`$x\\in\\{${r.map(v=>tcol(BLU,nt(v))).join(',\\,')}\\}$<br>`+(r.length>1?`<b>${r.length} valores de $x$</b> con la misma imagen: es posible.`:'Solo una $x$ tiene esa imagen.'):'Ninguna $x$ de la ventana tiene esa imagen.')+
+      '<br><span class="def">Cada $x$ tiene una sola imagen; una imagen puede venir de varias $x$.</span>'];
+  }
+  if(y===null)return [`$f(${tcol(BLU,xs)})$: <b>no existe</b>`,'La vertical por esa $x$ no corta la gráfica: no está en el dominio.'];
+  return [`$f(${tcol(BLU,xs)})=${tcol(ORG,n(y))}$`,`Punto de la gráfica: $(${tcol(BLU,xs)},\\,${tcol(ORG,n(y))})$`+(y<y0||y>y1?'<br>(queda fuera de la ventana dibujada)':'')];
+}
+function solPts(){
+  const [a,b]=F.win,st=Math.max(1,Math.ceil((b-a)/8)),rows=[];
+  for(let i=Math.ceil(a/st)*st;i<=b+1e-9&&rows.length<10;i+=st){const y=val(i);
+    rows.push(`<tr><td>${fmt(i)}</td><td>${y===null?'no existe':fmt(y)}</td><td>${y===null?'—':'('+fmt(i)+', '+fmt(y)+')'}</td></tr>`)}
+  const r=solveK(kv);
+  return `<p>Tabla de valores (cada fila es un punto de la gráfica):</p><table class="pt"><tr><th>x</th><th>f(x)</th><th>punto</th></tr>${rows.join('')}</table>`+
+    `<p>Con $k=${nt(kv)}$: `+(r.length?`$f(x)=${nt(kv)}$ se cumple para `+r.map(v=>'$x='+nt(v)+'$').join(', ')+'.':`ninguna $x$ de la ventana cumple $f(x)=${nt(kv)}$.`)+'</p>';
+}
+function ptsUI(){
+  const on=feat==='pts';$('ptsbox').hidden=!on;
+  if(!on){qz=null;return}
+  const [,,y0,y1]=F.win,sk=$('sk');sk.min=y0;sk.max=y1;sk.step=.5;
+  kv=Math.min(y1,Math.max(y0,Math.round(kv*2)/2));sk.value=kv;$('kvv').textContent=fmt(kv);
+  $('m1').setAttribute('aria-pressed',pmode==='dir');$('m2').setAttribute('aria-pressed',pmode==='inv');
+  $('kctrl').hidden=pmode!=='inv';
+  $('pst').innerHTML=pmode==='dir'
+    ?'<li>Busca la <b style="color:var(--acc)">x</b> en el eje horizontal.</li><li>Sube o baja hasta tocar la gráfica.</li><li>Ve en horizontal hasta el eje vertical: ahí lees <b style="color:var(--warm)">f(x)</b>.</li>'
+    :'<li>Busca <b style="color:var(--warm)">k</b> en el eje vertical.</li><li>Traza la horizontal <i>y</i> = <i>k</i>.</li><li>Cada corte con la gráfica es una <b style="color:var(--acc)">x</b>: bájala al eje horizontal. Puede haber varias, una o ninguna.</li>';
+  if($('prac').open)nextQ();
+}
+$('m1').onclick=()=>{pmode='dir';sol=false;ptsUI();$('sol').dataset.key='';draw()};
+$('m2').onclick=()=>{pmode='inv';sol=false;ptsUI();$('sol').dataset.key='';draw()};
+$('sk').oninput=e=>{kv=+e.target.value;$('kvv').textContent=fmt(kv);draw()};
+
+/* ---- práctica con la función elegida ---- */
+const NOTE={xy:1,swap:2,inv:3,kfx:3,kx:3,near:4,partial:5,zero:7,inf:7};
+function buildQ(){
+  const [wa,wb,y0,y1]=F.win,xs=[];for(let i=Math.ceil(wa);i<=Math.floor(wb);i++)xs.push(i);
+  const vs=xs.filter(i=>{const y=val(i);return y!==null&&isHalf(y)&&y>=y0&&y<=y1});
+  const hs=xs.filter(i=>val(i)===null);
+  const ks=[];for(let k=Math.ceil(y0*2)/2;k<=y1+1e-9;k+=.5){const r=solveK(k);
+    const inR=F.range.some(([lo,hi])=>k>=lo-1e-9&&k<=hi+1e-9);
+    if(r.length<=3&&r.every(isHalf)&&(r.length>0||!inR))ks.push([k,r])}
+  const types=[];if(vs.length||hs.length)types.push('val');if(vs.length)types.push('pt');if(ks.length)types.push('sol');
+  if(!types.length)return null;
+  let q;
+  for(let t=0;t<6;t++){
+    const type=pickOne(types);
+    if(type==='val'){
+      const hole=hs.length&&(!vs.length||Math.random()<.2),a=hole?pickOne(hs):pickOne(vs),v=val(a);
+      q={type,a,key:'v'+a,prompt:`Lee en la gráfica el valor de $f(${nt(a)})$.`};
+      if(v===null)q.opts=[{t:'No existe',ok:1,msg:`La vertical $x=${nt(a)}$ no corta la gráfica: ese valor no tiene imagen.`},
+        {t:'0',tag:'zero',msg:'«No existe» no es lo mismo que «vale 0»: la curva no pasa por ahí.'}];
+      else{
+        const c=[];
+        if(a!==v)c.push([a,'xy','Has dado la <b>x</b> (la entrada). La imagen es la <b>altura</b> de la curva sobre esa x.']);
+        const iv=solveK(a);if(iv.length===1&&Math.abs(iv[0]-v)>1e-9)c.push([iv[0],'inv',`Has buscado la <b>x</b> cuya imagen es ${fmt(a)} (pregunta contraria). Aquí hay que subir desde x = ${fmt(a)}.`]);
+        if(v!==0)c.push([-v,'sign','Cuidado con el <b>signo</b>: ¿la curva está por encima o por debajo del eje horizontal?']);
+        for(const d of [1,-1,2])c.push([v+d,'near','Casi: <b>revisa la lectura</b> en el eje vertical y mira los números de cada eje.']);
+        const seen=[v],ds=[];c.forEach(e=>{if(ds.length<3&&seen.every(u=>Math.abs(u-e[0])>1e-9)){seen.push(e[0]);ds.push({t:fmt(e[0]),tag:e[1],msg:e[2]})}});
+        q.opts=[{t:fmt(v),ok:1,msg:`$f(${nt(a)})=${nt(v)}$.`}].concat(ds);
+      }
+      return q;
+    }
+    if(type==='sol'){
+      const [k,r]=pickOne(ks);
+      q={type,k,key:'s'+k,prompt:`En la parte dibujada, ¿para qué valores de $x$ se cumple $f(x)=${nt(k)}$?`};
+      const lab=u=>u.length?u.map(w=>'x = '+fmt(w)).join(u.length>2?', ':' y '):'Ninguna x';
+      const c=[];
+      if(r.length>=2)c.push([[r[0]],'partial','Falta alguna: una misma imagen puede venir de <b>varias x</b>. Traza la horizontal completa.']);
+      const fk=val(k);if(fk!==null&&!sameSet([fk],r))c.push([[fk],'kfx',`Has calculado <b>f(${fmt(k)})</b>. Aquí ${fmt(k)} es la <b>altura</b>, no la x.`]);
+      if(!sameSet([k],r))c.push([[k],'kx',`Has tomado ${fmt(k)} como si fuera la <b>x</b>; en f(x) = ${fmt(k)} es la altura.`]);
+      if(r.length)c.push([[],'none',`Sí existen: traza la horizontal y = ${fmt(k)} y mira dónde corta.`]);
+      const seen=[r.join('|')],ds=[];c.forEach(e=>{const kk=e[0].join('|');if(ds.length<3&&seen.indexOf(kk)<0){seen.push(kk);ds.push({t:lab(e[0]),tag:e[1],msg:e[2]})}});
+      if(ds.length<1)continue;
+      q.opts=[{t:lab(r),ok:1,msg:r.length?`$f(x)=${nt(k)}$ para ${r.map(w=>'$x='+nt(w)+'$').join(', ')}.`:`La horizontal $y=${nt(k)}$ no corta la gráfica.`}].concat(ds);
+      return q;
+    }
+    {
+      const a=pickOne(vs),y=val(a);let p=a,qq=y,yes=true,swap=false;
+      if(Math.random()<.5){yes=false;
+        if(y>=wa&&y<=wb&&a>=y0&&a<=y1&&(val(y)===null||Math.abs(val(y)-a)>1e-9)){p=y;qq=a;swap=true}
+        else{p=a;qq=y+1<=y1?y+1:y-1}}
+      q={type:'pt',p,q:qq,key:'p'+p+','+qq,yes,prompt:`¿Pertenece el punto $P(${nt(p)},\\,${nt(qq)})$ a la gráfica de $f$?`};
+      const v2=val(p);
+      q.opts=[{t:'Sí, está en la gráfica',ok:yes?1:0,tag:(!yes&&swap)?'swap':null,
+          msg:yes?`$f(${nt(p)})=${nt(qq)}$: la altura de la curva sobre $x=${nt(p)}$ coincide con la $y$ del punto.`:(swap?`Has intercambiado las coordenadas: el punto es <b>(x, f(x))</b>. Aquí $f(${nt(a)})=${nt(y)}$, así que ${fmt(a)} es la entrada.`:`Sobre $x=${nt(p)}$ la curva está a otra altura: $f(${nt(p)})=${v2===null?'\\text{no existe}':nt(v2)}$.`)},
+        {t:'No, no está en la gráfica',ok:yes?0:1,msg:yes?`Sí está: sustituye, $f(${nt(p)})=${nt(qq)}$. Compara con la <b>altura</b> de la curva sobre $x=${nt(p)}$.`:`$f(${nt(p)})=${v2===null?'\\text{no existe}':nt(v2)}$, que no es ${fmt(qq)}.`}];
+      q.keepOrder=true;
+      return q;
+    }
+  }
+  return null;
+}
+function nextQ(){
+  let q=null;for(let t=0;t<8;t++){q=buildQ();if(!q||q.key!==PQ.last)break}
+  if(!q){qz=null;$('qpr').innerHTML='Esta función no tiene suficientes puntos con valores exactos para preguntar. Prueba con otra función.';$('qo').innerHTML='';$('qf').innerHTML='';$('qnx').hidden=true;$('qsc').textContent='';draw();return}
+  PQ.last=q.key;q.done=false;if(!q.keepOrder)q.opts=q.opts.map(o=>[Math.random(),o]).sort((u,v)=>u[0]-v[0]).map(u=>u[1]);
+  qz=q;$('qpr').innerHTML=q.prompt;tex($('qpr'));
+  const box=$('qo');box.innerHTML='';
+  q.opts.forEach((o,i)=>{const b=document.createElement('button');b.textContent=o.t;b.onclick=()=>answerQ(i);box.appendChild(b)});
+  $('qf').innerHTML='';$('qnx').hidden=true;$('qsc').textContent=`Aciertos: ${PQ.ok} / ${PQ.tot}`;
+  sol=false;$('sol').dataset.key='';draw();
+}
+function answerQ(i){
+  if(!qz||qz.done)return;qz.done=true;const o=qz.opts[i],btns=[...$('qo').children];
+  btns.forEach((b,j)=>{b.disabled=true;if(qz.opts[j].ok)b.classList.add('ok')});
+  PQ.tot++;
+  if(o.ok){PQ.ok++;$('qf').innerHTML='<span class="okm">¡Correcto!</span> '+o.msg}
+  else{btns[i].classList.add('ko');const r=qz.opts.find(u=>u.ok);
+    $('qf').innerHTML='<span class="kom">No exactamente.</span> '+o.msg+'<br>Lectura correcta: '+r.msg+(o.tag&&NOTE[o.tag]?` <i>(error ${NOTE[o.tag]} de la lista de arriba)</i>`:'')}
+  tex($('qf'));$('qsc').textContent=`Aciertos: ${PQ.ok} / ${PQ.tot}`;$('qnx').hidden=false;draw();
+}
+$('qnx').onclick=nextQ;
+$('prac').addEventListener('toggle',()=>{if($('prac').open)nextQ();else{qz=null;draw()}});
 addEventListener('resize',draw);
 setup();
 </script>
