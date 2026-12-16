@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programación lineal paso a paso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cuaderno de clase, igual que las páginas de polinomios, ecuaciones y trigonometría
+   IDEA: hoja de problemas con papel milimetrado: cada solución termina en una gráfica con la región factible
+   PICTURE: la gráfica de semiplanos que se va construyendo paso a paso
+   COLOUR and TYPE: papel, tinta oscura, naranja para la región y el óptimo, un color por restricción
+   LAYOUT: cabecera, panel de opciones y 5 problemas */
+:root{--paper:#f6f1e7;--card:#fffdf8;--soft:#fcf9f2;--ink:#1d2733;--onink:#fff;--muted:#6b6457;--line:#e3dacb;--grid:#ece4d6;
+  --accent:#c2410c;--accent-soft:#fbe6d9;--ok:#166534;--ok-soft:#dcf2e3;--bad:#9f1239;--bad-soft:#fbe4ea;
+  --l0:#2563eb;--l1:#be185d;--l2:#047857;--l3:#7c3aed;--l4:#b45309;
+  --math:'STIX Two Text','Cambria Math',serif;color-scheme:light}
+:root[data-theme=dark]{--paper:#14181d;--card:#1c2229;--soft:#181d23;--ink:#ece6da;--onink:#14181d;--muted:#a39c8f;--line:#333c46;--grid:#29313a;
+  --accent:#f0804a;--accent-soft:#3a2418;--ok:#7dd3a0;--ok-soft:#173226;--bad:#f49ab0;--bad-soft:#3b1a24;
+  --l0:#7aa7ff;--l1:#f472b6;--l2:#4ade80;--l3:#c4b5fd;--l4:#fbbf24;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:#14181d;--card:#1c2229;--soft:#181d23;--ink:#ece6da;--onink:#14181d;--muted:#a39c8f;--line:#333c46;--grid:#29313a;
+  --accent:#f0804a;--accent-soft:#3a2418;--ok:#7dd3a0;--ok-soft:#173226;--bad:#f49ab0;--bad-soft:#3b1a24;
+  --l0:#7aa7ff;--l1:#f472b6;--l2:#4ade80;--l3:#c4b5fd;--l4:#fbbf24;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'IBM Plex Sans',system-ui,sans-serif;line-height:1.5;overflow-x:clip;
+  background-image:radial-gradient(circle at 1px 1px, color-mix(in srgb,var(--ink) 7%,transparent) 1px, transparent 0);background-size:22px 22px}
+.wrap{max-width:980px;margin:0 auto;padding:32px 20px 80px}
+header h1{font-family:'Fraunces',serif;font-weight:700;font-size:clamp(28px,4.5vw,44px);margin:0 0 4px;letter-spacing:-.5px;line-height:1.08}
+header p{margin:0;color:var(--muted)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:22px}
+.panel h2{font-family:'Fraunces',serif;font-weight:500;font-size:24px;margin:0 0 4px}
+.panel>p{margin:0 0 12px;color:var(--muted);font-size:15px}
+.steps-mini{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:0;list-style:none;counter-reset:s}
+.steps-mini li{counter-increment:s;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 4px;background:var(--soft)}
+.steps-mini li::before{content:counter(s);display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--onink);font-size:11px;font-weight:600;margin-right:6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label.small{font-size:13px;color:var(--muted);font-weight:500}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink);min-height:38px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--ink);color:var(--onink)}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--onink);border-radius:10px;padding:9px 16px;font:inherit;font-weight:600;font-size:14px;cursor:pointer;min-height:40px}
+.btn.alt{background:transparent;color:var(--ink)}
+.btn.acc{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{padding:7px 13px;font-size:13px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn:focus-visible,.seg button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.m{font-family:var(--math);font-size:1.08em}
+.big{font-family:var(--math);font-size:clamp(20px,3vw,25px);margin:8px 0;overflow-x:auto;white-space:nowrap;padding:4px 0}
+.mid{font-family:var(--math);font-size:20px;margin:8px 0;overflow-x:auto;padding:2px 0;white-space:nowrap}
+sub,sup{font-size:.68em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em;line-height:1.2}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .25em .1em}
+.frac>span:last-child{padding:.1em .25em 0}
+.list-head{margin:28px 0 4px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.list-head h2{font-family:'Fraunces',serif;font-weight:500;font-size:22px;margin:0}
+.list-head span{color:var(--muted);font-size:14px}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:14px;overflow:hidden}
+.ex.open{border-color:var(--ink)}
+.ex-head{display:flex;align-items:flex-start;gap:14px;padding:16px 18px}
+.stmt{flex:1;font-size:16px;line-height:1.6}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:1px 9px;margin-right:6px;vertical-align:1px}
+.tag.max{background:var(--ok-soft);color:var(--ok)}.tag.min{background:var(--accent-soft);color:var(--accent)}
+.ex-body{border-top:1px solid var(--line);padding:6px 18px 18px;background:var(--soft)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.progress{font-size:13px;color:var(--muted);text-align:center;margin-top:8px}
+.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;font-weight:600;flex:none}
+.ex-head .num{background:var(--ink);color:var(--onink);margin-top:2px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-top:12px;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.step{animation:none}}
+.step h3{margin:0 0 8px;font-family:'Fraunces',serif;font-weight:500;font-size:19px;display:flex;gap:10px;align-items:center}
+.step p{margin:6px 0}
+.note{font-size:13.5px;color:var(--muted)}
+.box{background:var(--accent-soft);border-radius:10px;padding:8px 14px;margin-top:10px;overflow-x:auto}
+.final{border:2px solid var(--ink)}
+.sys{display:inline-flex;align-items:center;gap:4px;vertical-align:middle}
+.sys .brace{font-size:2.6em;font-weight:300;line-height:1;font-family:var(--math)}
+.sys.n4 .brace{font-size:3.6em}.sys.n5 .brace,.sys.n6 .brace{font-size:4.6em}
+.sys .eqs{display:flex;flex-direction:column;gap:2px}
+.tw{overflow-x:auto;margin:8px 0}
+table.dt{border-collapse:collapse;font-size:15px;min-width:100%}
+table.dt th,table.dt td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:right;white-space:nowrap}
+table.dt th:first-child,table.dt td:first-child{text-align:left;white-space:normal}
+table.dt th{font-weight:600;color:var(--muted);font-size:13px}
+table.dt td.m{font-family:var(--math);font-size:17px}
+table.dt tr.best td{background:var(--ok-soft);color:var(--ok);font-weight:600}
+.rc{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.chk{border-radius:10px;padding:8px 12px;margin:8px 0;background:var(--ok-soft);font-size:15px;overflow-x:auto}
+.chk.no{background:var(--bad-soft)}
+.vx{border-left:3px solid var(--line);padding:2px 0 2px 14px;margin:12px 0}
+.vx .vt{font-weight:600;margin:0 0 2px}
+.answer{font-size:17px;background:var(--ok-soft);color:var(--ok);border-radius:10px;padding:10px 14px;margin:10px 0}
+.lvl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
+.lvl input{flex:1;min-width:180px;accent-color:var(--accent);height:30px}
+.lvl output{font-family:var(--math);font-size:18px;min-width:120px}
+/* gráficas */
+.plot{width:100%;max-width:580px;height:auto;display:block;margin:10px auto}
+.plot .gr{stroke:var(--grid);stroke-width:1}
+.plot .ax{stroke:var(--ink);stroke-width:1.6}
+.plot text{font-family:var(--math);font-size:13px;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.plot text.t{fill:var(--muted);font-size:12px}
+.plot text.vl{font-size:14px;font-weight:600;fill:var(--accent)}
+.plot text.at{font-family:'IBM Plex Sans',sans-serif;font-size:12.5px;fill:var(--muted)}
+.plot .half{fill-opacity:.16}
+.plot .reg{fill:var(--accent);fill-opacity:.22;stroke:var(--accent);stroke-width:2}
+.plot .ln{stroke-width:2.2;fill:none}
+.plot .ln.faint{stroke-width:1.4;opacity:.45}
+.plot .vtx{fill:var(--accent);stroke:var(--card);stroke-width:2}
+.plot .opt{fill:var(--ok);stroke:var(--card);stroke-width:2.5}
+.plot .lev{stroke:var(--ok);stroke-width:2.2;stroke-dasharray:7 5}
+.plot .tp{fill:var(--ink);stroke:var(--card);stroke-width:2}
+.c0{stroke:var(--l0);fill:var(--l0)}.c1{stroke:var(--l1);fill:var(--l1)}.c2{stroke:var(--l2);fill:var(--l2)}.c3{stroke:var(--l3);fill:var(--l3)}.c4{stroke:var(--l4);fill:var(--l4)}
+.plot .ln.c0,.plot .ln.c1,.plot .ln.c2,.plot .ln.c3,.plot .ln.c4{fill:none}
+.plot text.c0{fill:var(--l0);stroke:var(--card)}.plot text.c1{fill:var(--l1);stroke:var(--card)}.plot text.c2{fill:var(--l2);stroke:var(--card)}.plot text.c3{fill:var(--l3);stroke:var(--card)}.plot text.c4{fill:var(--l4);stroke:var(--card)}
+.bg0{background:var(--l0)}.bg1{background:var(--l1)}.bg2{background:var(--l2)}.bg3{background:var(--l3)}.bg4{background:var(--l4)}
+.hidden{display:none}
+@media (max-width:600px){.ex-head{flex-wrap:wrap}.wrap{padding:24px 14px 60px}.step{padding:14px}.ex-body{padding:6px 10px 14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Programación lineal</h1>
+    <p>Problemas de sistemas de inecuaciones con dos incógnitas: de la región factible a la solución óptima.</p>
+  </header>
+  <div class="panel">
+    <h2>Problemas de optimización</h2>
+    <p>Cada problema se resuelve siguiendo siempre el mismo camino:</p>
+    <ol class="steps-mini"><li>Incógnitas y datos</li><li>Restricciones y función objetivo</li><li>Cada semiplano</li><li>Región factible</li><li>Vértices</li><li>Probar en los vértices</li></ol>
+    <div class="row">
+      <label class="small">Tipo</label>
+      <div class="seg" id="subs"><button data-s="mix" class="on">Mezcla</button><button data-s="max">Maximizar beneficio</button><button data-s="min">Minimizar coste</button><button data-s="na">Región no acotada</button></div>
+      <button class="btn acc" id="gen">Generar 5 problemas nuevos</button>
+    </div>
+  </div>
+  <div id="list"></div>
+</div>
+
+<script>
+{
+/* ---------------- utilidades ---------------- */
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=n=>(n<0?'−':'')+Math.abs(n).toLocaleString('es-ES');
+const par=n=>n<0?'('+fmt(n)+')':fmt(n);
+const X='<i>x</i>',Y='<i>y</i>';
+const SUB=['₁','₂','₃','₄','₅','₆'];
+const rn=i=>`r${SUB[i]}`;
+const fracBox=(n,d)=>`<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+function fracHTML(p,q){if(q<0){p=-p;q=-q}const g=gcd(p,q)||1;p/=g;q/=g;return q===1?fmt(p):(p<0?'−':'')+fracBox(fmt(Math.abs(p)),fmt(q))}
+const dec=v=>(Math.round(v*100)/100).toLocaleString('es-ES');
+function linHTML(terms){let s='';terms.forEach(([a,v])=>{if(!a)return;const abs=Math.abs(a),t=(abs===1&&v?'':fmt(abs))+v;s+=s===''?(a<0?'−':'')+t:(a<0?' − ':' + ')+t});return s||'0'}
+const sysHTML=lines=>`<span class="sys n${lines.length}"><span class="brace">{</span><span class="eqs">${lines.map(l=>`<span>${l}</span>`).join('')}</span></span>`;
+const N1=(n,u1,u)=>`${fmt(n)} ${n===1?u1:u}`;
+const isInt=v=>Math.abs(v-Math.round(v))<1e-9;
+
+/* ---------------- contextos ---------------- */
+const MAXC=[
+  {intro:'Un taller fabrica mesas y sillas de madera.',sx:'mesa',sy:'silla',px:'mesas',py:'sillas',cu:'Cuántas',verb:'fabricar',per:'a la semana',vx:'número de mesas fabricadas a la semana',vy:'número de sillas fabricadas a la semana',hx:'Mesa',hy:'Silla',
+    res:[{w:'carpintería',u:'horas',u1:'hora'},{w:'barnizado',u:'horas',u1:'hora'},{w:'madera',u:'kg',u1:'kg'}],om:[10,15,20,25],sc:[1,2,4,5],tot:'muebles'},
+  {intro:'Una pastelería elabora bandejas de pasteles de crema y de chocolate.',sx:'bandeja de crema',sy:'bandeja de chocolate',px:'bandejas de crema',py:'bandejas de chocolate',cu:'Cuántas',verb:'elaborar',per:'al día',vx:'bandejas de crema elaboradas al día',vy:'bandejas de chocolate elaboradas al día',hx:'Crema',hy:'Chocolate',
+    res:[{w:'harina',u:'kg',u1:'kg'},{w:'azúcar',u:'kg',u1:'kg'},{w:'horno',u:'horas',u1:'hora'}],om:[3,4,5,6],sc:[1,2,3],tot:'bandejas'},
+  {intro:'Una fábrica produce bicicletas de paseo y de montaña.',sx:'bicicleta de paseo',sy:'bicicleta de montaña',px:'bicicletas de paseo',py:'bicicletas de montaña',cu:'Cuántas',verb:'fabricar',per:'al mes',vx:'bicicletas de paseo fabricadas al mes',vy:'bicicletas de montaña fabricadas al mes',hx:'Paseo',hy:'Montaña',
+    res:[{w:'acero',u:'kg',u1:'kg'},{w:'aluminio',u:'kg',u1:'kg'},{w:'montaje',u:'horas',u1:'hora'}],om:[20,25,30,40],sc:[5,10],tot:'bicicletas'},
+  {intro:'Un agricultor quiere sembrar trigo y maíz en su finca.',sx:'hectárea de trigo',sy:'hectárea de maíz',px:'hectáreas de trigo',py:'hectáreas de maíz',cu:'Cuántas',verb:'sembrar',per:'',vx:'hectáreas sembradas de trigo',vy:'hectáreas sembradas de maíz',hx:'Trigo (por ha)',hy:'Maíz (por ha)',
+    res:[{w:'trabajo',u:'jornadas',u1:'jornada'},{w:'inversión',money:100},{w:'agua de riego',u:'m³',u1:'m³'}],om:[50,100,150],sc:[2,5,10],tot:'hectáreas',totF:c=>`La finca tiene ${fmt(c)} hectáreas.`,ratioW:'la superficie de maíz no puede ser mayor que'},
+  {intro:'Una empresa de juguetes fabrica coches teledirigidos y drones.',sx:'coche',sy:'dron',px:'coches',py:'drones',cu:'Cuántos',verb:'fabricar',per:'al día',vx:'coches fabricados al día',vy:'drones fabricados al día',hx:'Coche',hy:'Dron',
+    res:[{w:'montaje',u:'horas',u1:'hora'},{w:'pintura',u:'horas',u1:'hora'},{w:'revisión',u:'horas',u1:'hora'}],om:[4,5,6,8],sc:[1,2,5],tot:'juguetes'}
+];
+const MINC=[
+  {intro:'Un ganadero alimenta a sus animales con dos piensos, A y B, que se venden en sacos.',sx:'saco de A',sy:'saco de B',px:'sacos de A',py:'sacos de B',cu:'Cuántos',verb:'comprar',vx:'sacos de pienso A',vy:'sacos de pienso B',hx:'Pienso A',hy:'Pienso B',
+    res:[{w:'proteínas',u:'unidades',u1:'unidad'},{w:'grasas',u:'unidades',u1:'unidad'},{w:'vitaminas',u:'unidades',u1:'unidad'}],om:[5,10,4],sc:[1,2,5]},
+  {intro:'Para abonar un terreno se usan dos fertilizantes, A y B, que se venden en sacos.',sx:'saco de A',sy:'saco de B',px:'sacos de A',py:'sacos de B',cu:'Cuántos',verb:'comprar',vx:'sacos de fertilizante A',vy:'sacos de fertilizante B',hx:'Fertilizante A',hy:'Fertilizante B',
+    res:[{w:'nitrógeno',u:'kg',u1:'kg'},{w:'fósforo',u:'kg',u1:'kg'},{w:'potasio',u:'kg',u1:'kg'}],om:[4,5,6],sc:[2,5,10]},
+  {intro:'Una empresa tiene dos fábricas que producen tornillos, tuercas y arandelas.',sx:'día de la fábrica 1',sy:'día de la fábrica 2',px:'días la fábrica 1',py:'días la fábrica 2',vx:'días de funcionamiento de la fábrica 1',vy:'días de funcionamiento de la fábrica 2',hx:'Fábrica 1 (por día)',hy:'Fábrica 2 (por día)',
+    res:[{w:'tornillos'},{w:'tuercas'},{w:'arandelas'}],om:[100,200,150],sc:[1,2,5],
+    resF:(a,b,c,r)=>`Cada día, la fábrica 1 produce ${fmt(a)} ${a===1?'caja':'cajas'} de ${r.w} y la fábrica 2, ${fmt(b)}; se necesitan al menos ${fmt(c)} cajas de ${r.w}.`,
+    costF:(p,q)=>`Un día de funcionamiento cuesta ${fmt(p)} € en la fábrica 1 y ${fmt(q)} € en la fábrica 2.`,
+    qF:()=>`¿Cuántos días debe funcionar cada fábrica para que el coste sea mínimo? ¿Cuál es ese coste?`,
+    xmaxF:c=>`La fábrica 1 solo puede funcionar ${fmt(c)} días como máximo.`,ymaxF:c=>`La fábrica 2 solo puede funcionar ${fmt(c)} días como máximo.`,
+    ans:(x,y)=>`La fábrica 1 debe funcionar ${fmt(x)} días y la fábrica 2, ${fmt(y)} días.`},
+  {intro:'Una persona debe completar su dieta con dos preparados vitamínicos, A y B, que se venden en cajas.',sx:'caja de A',sy:'caja de B',px:'cajas de A',py:'cajas de B',cu:'Cuántas',verb:'comprar',vx:'cajas del preparado A',vy:'cajas del preparado B',hx:'Preparado A',hy:'Preparado B',
+    res:[{w:'vitamina C',u:'dosis',u1:'dosis'},{w:'calcio',u:'dosis',u1:'dosis'},{w:'hierro',u:'dosis',u1:'dosis'}],om:[2,3,4],sc:[1,2,3]}
+];
+
+/* ---------------- análisis geométrico ---------------- */
+const AXES=[{a:1,b:0,c:0,s:'≥',ax:'x'},{a:0,b:1,c:0,s:'≥',ax:'y'}];
+const sat=(k,x,y)=>{const v=k.a*x+k.b*y;return k.s==='≤'?v<=k.c+1e-9:v>=k.c-1e-9};
+function analyze(cons){
+  const all=[...cons,...AXES],ok=(x,y)=>all.every(k=>sat(k,x,y));
+  const V=[];
+  for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const A=all[i],B=all[j],det=A.a*B.b-B.a*A.b;if(!det)continue;
+    const x=(A.c*B.b-B.c*A.b)/det,y=(A.a*B.c-B.a*A.c)/det;if(ok(x,y)&&!V.some(v=>Math.abs(v[0]-x)<1e-9&&Math.abs(v[1]-y)<1e-9))V.push([x,y])}
+  let unb=false;for(let t=0;t<=90;t+=3){const R=1e6;if(ok(R*Math.cos(t*Math.PI/180),R*Math.sin(t*Math.PI/180)))unb=true}
+  // orden: antihorario alrededor del centroide, empezando por el más cercano al origen
+  const cx=V.reduce((s,v)=>s+v[0],0)/V.length,cy=V.reduce((s,v)=>s+v[1],0)/V.length;
+  V.sort((p,q)=>Math.atan2(p[1]-cy,p[0]-cx)-Math.atan2(q[1]-cy,q[0]-cx));
+  const st=V.reduce((bi,v,i)=>v[0]+v[1]<V[bi][0]+V[bi][1]?i:bi,0);
+  return {V:[...V.slice(st),...V.slice(0,st)],unb,all};
+}
+const onLine=(k,v)=>Math.abs(k.a*v[0]+k.b*v[1]-k.c)<1e-9;
+
+/* ---------------- generación ---------------- */
+const word=r=>r===1?'el de':r===2?'el doble que el de':'el triple que el de';
+function genProblem(type){
+  const ctx=pick(type==='max'?MAXC:MINC),mode=type;
+  for(let t=0;t<20000;t++){
+    const s=pick(ctx.sc),cons=[],nres=Math.random()<.3?3:2,ri0=shuffle([0,1,2]).slice(0,nres).sort();
+    let bad=false;
+    for(const k of ri0){const a=ri(1,6),b=ri(1,6),c=ri(6,40);if(c/a<2||c/b<2||c/a>16||c/b>16)bad=true;cons.push({a,b,c,s:type==='max'?'≤':'≥',kind:'res',r:ctx.res[k]})}
+    if(bad)continue;
+    if(type==='max'&&Math.random()<(nres===2?.6:.2)){const k=pick(['xmax','ymax','xmin','ratio','ratio2','total']);
+      if(k==='xmax')cons.push({a:1,b:0,c:ri(2,10),s:'≤',kind:k});else if(k==='ymax')cons.push({a:0,b:1,c:ri(2,10),s:'≤',kind:k});
+      else if(k==='xmin')cons.push({a:1,b:0,c:ri(1,4),s:'≥',kind:k});else if(k==='total')cons.push({a:1,b:1,c:ri(4,14),s:'≤',kind:k});
+      else{const r=pick([1,2,3]);cons.push(k==='ratio'?{a:-r,b:1,c:0,s:'≤',kind:k,r}:{a:1,b:-r,c:0,s:'≤',kind:k,r})}}
+    if(type==='min'){const k=pick(['xmax','ymax','both']);if(k!=='ymax')cons.push({a:1,b:0,c:ri(3,14),s:'≤',kind:'xmax'});if(k!=='xmax')cons.push({a:0,b:1,c:ri(3,14),s:'≤',kind:'ymax'})}
+    cons.forEach(k=>k.c*=s);
+    const A=analyze(cons),V=A.V;
+    if(V.length<3||V.length>5)continue;
+    if(!V.every(v=>isInt(v[0])&&isInt(v[1])))continue;
+    V.forEach(v=>{v[0]=Math.round(v[0]);v[1]=Math.round(v[1])});
+    if(cons.some(k=>V.filter(v=>onLine(k,v)).length<2))continue;
+    if(type==='max'&&A.unb)continue;if(mode==='min'&&A.unb)continue;if(mode==='na'&&!A.unb)continue;
+    if(type!=='max'&&!A.unb&&mode==='na')continue;
+    const p=ri(1,9),q=ri(1,9);if(p===q&&Math.random()<.7)continue;
+    const om=pick(ctx.om),P=p*om,Q=q*om,Z=V.map(v=>P*v[0]+Q*v[1]);
+    const best=type==='max'?Math.max(...Z):Math.min(...Z),bi=Z.indexOf(best);
+    if(Z.filter(z=>z===best).length>1)continue;
+    if(V[bi][0]<=0||V[bi][1]<=0)continue;
+    if(Math.max(...V.flat())>200)continue;
+    cons.forEach(k=>{if(k.kind==='res'&&k.r.money)k.m=k.r.money});
+    return {type,mode,ctx,cons,obj:[P,Q],V,Z,bi,unb:A.unb};
+  }
+  return genProblem(type);
+}
+
+/* ---------------- textos ---------------- */
+function phrase(P,k){
+  const c=P.ctx,per=c.per?' '+c.per:'';
+  if(k.kind==='res'){
+    if(c.resF)return c.resF(k.a,k.b,k.c,k.r);
+    if(k.r.money)return `Cada ${c.sx} necesita una inversión de ${fmt(k.a*k.m)} € y cada ${c.sy}, ${fmt(k.b*k.m)} €; dispone de ${fmt(k.c*k.m)} €.`;
+    const r=k.r;return P.type==='max'
+      ?`Cada ${c.sx} necesita ${N1(k.a,r.u1,r.u)} de ${r.w} y cada ${c.sy}, ${N1(k.b,r.u1,r.u)}; se dispone de ${N1(k.c,r.u1,r.u)}${per}.`
+      :`Cada ${c.sx} aporta ${N1(k.a,r.u1,r.u)} de ${r.w} y cada ${c.sy}, ${N1(k.b,r.u1,r.u)}; se necesitan al menos ${N1(k.c,r.u1,r.u)}.`;
+  }
+  if(k.kind==='xmax')return P.type==='max'?`No se pueden vender más de ${fmt(k.c)} ${c.px}${per}.`:(c.xmaxF?c.xmaxF(k.c):`Solo quedan ${fmt(k.c)} ${c.px} disponibles.`);
+  if(k.kind==='ymax')return P.type==='max'?`No se pueden vender más de ${fmt(k.c)} ${c.py}${per}.`:(c.ymaxF?c.ymaxF(k.c):`Solo quedan ${fmt(k.c)} ${c.py} disponibles.`);
+  if(k.kind==='xmin')return `Por un pedido ya comprometido hay que ${c.verb} al menos ${fmt(k.c)} ${c.px}.`;
+  if(k.kind==='total')return c.totF?c.totF(k.c):`En total no se pueden ${c.verb} más de ${fmt(k.c)} ${c.tot}${per}.`;
+  if(k.kind==='ratio')return c.ratioW?`Además, ${c.ratioW} ${k.r===1?'la de trigo':k.r===2?'el doble de la de trigo':'el triple de la de trigo'}.`:`El número de ${c.py} no puede ser mayor que ${word(k.r)} ${c.px}.`;
+  if(k.kind==='ratio2')return c.ratioW?`La superficie de trigo no puede ser mayor que ${k.r===1?'la de maíz':k.r===2?'el doble de la de maíz':'el triple de la de maíz'}.`:`El número de ${c.px} no puede ser mayor que ${word(k.r)} ${c.py}.`;
+}
+function statement(P){
+  const c=P.ctx,[p,q]=P.obj;
+  let s=`${c.intro} `+P.cons.map(k=>phrase(P,k)).join(' ')+' ';
+  if(P.type==='max')s+=`El beneficio es de ${fmt(p)} € por cada ${c.sx} y de ${fmt(q)} € por cada ${c.sy}. ¿${c.cu} ${c.px} y ${c.py} hay que ${c.verb} para obtener el máximo beneficio? ¿Cuál es ese beneficio?`;
+  else s+=(c.costF?c.costF(p,q):`Cada ${c.sx} cuesta ${fmt(p)} € y cada ${c.sy}, ${fmt(q)} €.`)+' '+(c.qF?c.qF():`¿${c.cu} ${c.px} y ${c.py} hay que ${c.verb} para que el coste sea mínimo? ¿Cuál es ese coste?`);
+  return s;
+}
+const ineq=k=>`${linHTML([[k.a,X],[k.b,Y]])} ${k.s} ${fmt(k.c)}`;
+function natural(k){
+  if(k.kind==='ratio')return `${Y} ≤ ${k.r===1?'':k.r}${X}`;
+  if(k.kind==='ratio2')return `${X} ≤ ${k.r===1?'':k.r}${Y}`;
+  if(k.m)return `${linHTML([[k.a*k.m,X],[k.b*k.m,Y]])} ${k.s} ${fmt(k.c*k.m)}`;
+  return ineq(k);
+}
+
+/* ---------------- gráficas ---------------- */
+function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(r))),f=r/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p}
+function view(P){
+  let mx=Math.max(...P.V.map(v=>v[0])),my=Math.max(...P.V.map(v=>v[1]));
+  P.cons.forEach(k=>{if(k.c>0){if(k.a>0)mx=Math.max(mx,k.c/k.a);if(k.b>0)my=Math.max(my,k.c/k.b)}});
+  const f=P.unb?1.3:1.12;mx=Math.max(mx*f,1);my=Math.max(my*f,1);
+  const sxp=niceStep(mx/8),syp=niceStep(my/8);
+  return {X:Math.ceil(mx/sxp)*sxp,Y:Math.ceil(my/syp)*syp,sx:sxp,sy:syp};
+}
+function clipPoly(poly,k){
+  const f=p=>{const v=k.a*p[0]+k.b*p[1]-k.c;return k.s==='≤'?-v:v};const out=[];
+  for(let i=0;i<poly.length;i++){const A=poly[i],B=poly[(i+1)%poly.length],fa=f(A),fb=f(B);
+    if(fa>=-1e-9)out.push(A);if((fa>1e-9&&fb<-1e-9)||(fa<-1e-9&&fb>1e-9)){const t=fa/(fa-fb);out.push([A[0]+t*(B[0]-A[0]),A[1]+t*(B[1]-A[1])])}}
+  return out;
+}
+function clipLine(k,Xm,Ym){
+  const pts=[],add=(x,y)=>{if(x>=-1e-9&&x<=Xm+1e-9&&y>=-1e-9&&y<=Ym+1e-9&&!pts.some(p=>Math.abs(p[0]-x)<1e-7&&Math.abs(p[1]-y)<1e-7))pts.push([x,y])};
+  if(k.b!==0){add(0,k.c/k.b);add(Xm,(k.c-k.a*Xm)/k.b)}if(k.a!==0){add(k.c/k.a,0);add((k.c-k.b*Ym)/k.a,Ym)}
+  if(pts.length<2)return null;pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);return [pts[0],pts[pts.length-1]];
+}
+const REG={};let regN=0;
+function plot(P,o={}){
+  const vw=P.view,W=540,H=440,ml=52,mr=18,mt=18,mb=46;
+  const sx=x=>ml+x/vw.X*(W-ml-mr),sy=y=>H-mb-y/vw.Y*(H-mt-mb),pt=p=>`${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`;
+  const box=[[0,0],[vw.X,0],[vw.X,vw.Y],[0,vw.Y]];
+  let s='';
+  for(let x=vw.sx;x<=vw.X+1e-9;x+=vw.sx)s+=`<line x1="${sx(x)}" y1="${sy(0)}" x2="${sx(x)}" y2="${sy(vw.Y)}" class="gr"/><text x="${sx(x)}" y="${sy(0)+16}" class="t" text-anchor="middle">${fmt(Math.round(x*100)/100)}</text>`;
+  for(let y=vw.sy;y<=vw.Y+1e-9;y+=vw.sy)s+=`<line x1="${sx(0)}" y1="${sy(y)}" x2="${sx(vw.X)}" y2="${sy(y)}" class="gr"/><text x="${sx(0)-6}" y="${sy(y)+4}" class="t" text-anchor="end">${fmt(Math.round(y*100)/100)}</text>`;
+  if(o.half!=null){const k=P.cons[o.half],poly=clipPoly(clipPoly(clipPoly(box,k),AXES[0]),AXES[1]);if(poly.length>2)s+=`<polygon points="${poly.map(pt).join(' ')}" class="half c${o.half%5}" style="stroke:none"/>`}
+  if(o.region){let poly=box;[...P.cons,...AXES].forEach(k=>poly=clipPoly(poly,k));if(poly.length>2)s+=`<polygon points="${poly.map(pt).join(' ')}" class="reg"/>`}
+  s+=`<line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(vw.X)}" y2="${sy(0)}" class="ax"/><line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(0)}" y2="${sy(vw.Y)}" class="ax"/>`;
+  s+=`<text x="${sx(vw.X)}" y="${H-6}" class="at" text-anchor="end">x: ${P.ctx.px}</text><text x="${ml+4}" y="${mt-4}" class="at">y: ${P.ctx.py}</text>`;
+  const upto=o.upto??P.cons.length;
+  for(let i=0;i<upto;i++){const k=P.cons[i],seg=clipLine(k,vw.X,vw.Y);if(!seg)continue;const faint=o.hl!=null&&o.hl!==i;
+    s+=`<line x1="${sx(seg[0][0])}" y1="${sy(seg[0][1])}" x2="${sx(seg[1][0])}" y2="${sy(seg[1][1])}" class="ln c${i%5}${faint?' faint':''}"/>`;
+    const t=.12+.1*(i%3),lp=[seg[1][0]+(seg[0][0]-seg[1][0])*t,seg[1][1]+(seg[0][1]-seg[1][1])*t];
+    if(!faint||o.region)s+=`<text x="${sx(lp[0])+8}" y="${sy(lp[1])-8}" class="c${i%5}" style="font-weight:600">${rn(i)}</text>`}
+  if(o.test){s+=`<circle cx="${sx(o.test[0])}" cy="${sy(o.test[1])}" r="5" class="tp"/>`}
+  if(o.verts){const cx=P.V.reduce((a,v)=>a+v[0],0)/P.V.length,cy=P.V.reduce((a,v)=>a+v[1],0)/P.V.length;
+    P.V.forEach((v,i)=>{let dx=sx(v[0])-sx(cx),dy=sy(v[1])-sy(cy);const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;
+      const best=o.best&&i===P.bi;s+=`<circle cx="${sx(v[0])}" cy="${sy(v[1])}" r="${best?7:5}" class="${best?'opt':'vtx'}"/>`;
+      let tx=sx(v[0])+dx*16,ty=sy(v[1])+dy*16+4,an=dx>.3?'start':dx<-.3?'end':'middle';
+      if(v[0]===0&&v[1]===0){tx=sx(0)-8;ty=sy(0)+18;an='end'}else if(v[0]===0){tx=sx(0)+9;ty=sy(v[1])-8;an='start'}else if(v[1]===0){tx=sx(v[0])+7;ty=sy(0)-9;an='start'}
+      s+=`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" class="vl" text-anchor="${an}">${String.fromCharCode(65+i)}</text>`})}
+  let key='';
+  if(o.level!=null){key='k'+(++regN);REG[key]={P,sx,sy};const seg=clipLine({a:P.obj[0],b:P.obj[1],c:o.level},vw.X,vw.Y);
+    s+=`<line id="lv-${key}" ${seg?`x1="${sx(seg[0][0])}" y1="${sy(seg[0][1])}" x2="${sx(seg[1][0])}" y2="${sy(seg[1][1])}"`:''} class="lev"/>`}
+  if(o.region&&P.unb)s+=`<text x="${sx(vw.X)-6}" y="${sy(vw.Y)+16}" class="at" text-anchor="end">la región continúa: no está acotada</text>`;
+  return {svg:`<svg class="plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfica de las restricciones">${s}</svg>`,key};
+}
+
+/* ---------------- resolución paso a paso ---------------- */
+const fnName=P=>'<i>f</i>';
+function twoPoints(P,k){
+  const vw=P.view;
+  if(k.c===0){const x0=vw.sx*2,y0=-k.a*x0/k.b;return [[0,0],[x0,y0]]}
+  if(k.b===0)return [[k.c/k.a,0],[k.c/k.a,vw.Y]];if(k.a===0)return [[0,k.c/k.b],[vw.X,k.c/k.b]];
+  return [[0,k.c/k.b],[k.c/k.a,0]];
+}
+const numH=v=>isInt(v)?fmt(Math.round(v)):dec(v);
+function lineStep(P,i){
+  const k=P.cons[i],pts=twoPoints(P,k),test=k.c===0?[P.view.sx*2,0]:[0,0];
+  const lhs=k.a*test[0]+k.b*test[1],ok=sat(k,test[0],test[1]);
+  let tbl='';
+  if(k.b===0)tbl=`<p>Es una recta <b>vertical</b>: <span class="m">${X} = ${fmt(k.c/k.a)}</span>.</p>`;
+  else if(k.a===0)tbl=`<p>Es una recta <b>horizontal</b>: <span class="m">${Y} = ${fmt(k.c/k.b)}</span>.</p>`;
+  else tbl=`<p>Dibujamos la recta <span class="m">${linHTML([[k.a,X],[k.b,Y]])} = ${fmt(k.c)}</span> con dos de sus puntos${k.c===0?' (pasa por el origen)':' (los cortes con los ejes)'}:</p>
+    <div class="tw"><table class="dt" style="min-width:0;width:auto"><tr><th>${X}</th>${pts.map(p=>`<td class="m">${numH(p[0])}</td>`).join('')}</tr><tr><th>${Y}</th>${pts.map(p=>`<td class="m">${numH(p[1])}</td>`).join('')}</tr></table></div>`;
+  const sub=`${linHTML([[k.a,'·'+par(test[0])],[k.b,'·'+par(test[1])]]).replace(/^·/,'')}`;
+  const testTxt=`<p>Para saber qué semiplano es la solución, probamos un punto que no esté en la recta, por ejemplo <b>(${fmt(test[0])}, ${fmt(test[1])})</b>:</p>
+    <div class="chk ${ok?'':'no'}"><span class="m">${k.a===1?'':k.a===-1?'−':fmt(k.a)+'·'}${par(test[0])} ${k.b<0?'−':'+'} ${Math.abs(k.b)===1?'':fmt(Math.abs(k.b))+'·'}${par(test[1])} = ${fmt(lhs)} ${k.s} ${fmt(k.c)}</span> → ${ok?'<b>se cumple</b>: la solución es el semiplano que contiene a ese punto':'<b>no se cumple</b>: la solución es el semiplano contrario'}.</div>`;
+  const g=plot(P,{upto:i+1,hl:i,half:i,test});
+  return {t:`Semiplano de ${rn(i)}: ${natural(k)}`,h:tbl+testTxt+g.svg+`<p class="note"><span class="rc bg${i%5}"></span>Sombreado: puntos que cumplen ${rn(i)}${k.s==='≤'?'':''}. La recta está incluida porque la desigualdad no es estricta.</p>`};
+}
+function solveVertex(P,v,label){
+  const lines=[...P.cons.map((k,i)=>({...k,n:rn(i)})),{a:1,b:0,c:0,n:'eje Y (x = 0)'},{a:0,b:1,c:0,n:'eje X (y = 0)'}].filter(k=>onLine(k,v));
+  const [L1,L2]=lines;const head=`<p class="vt">${label} = ${L1.n} ∩ ${L2.n}</p>`;
+  const coord=`<b>${label}(${fmt(v[0])}, ${fmt(v[1])})</b>`;
+  const ax=lines.filter(k=>k.c===0&&((k.a===1&&k.b===0)||(k.a===0&&k.b===1)));
+  if(L1.n.startsWith('eje')||L2.n.startsWith('eje')){
+    const ar=L1.n.startsWith('eje')?L1:L2,o=ar===L1?L2:L1;
+    if(o.n.startsWith('eje'))return `<div class="vx">${head}<p>Es el origen: ${coord}.</p></div>`;
+    if(ar.a===1){return `<div class="vx">${head}<div class="mid">${X} = 0 &nbsp;→&nbsp; ${linHTML([[o.b,Y]])} = ${fmt(o.c)} &nbsp;→&nbsp; ${Y} = ${fmt(v[1])}</div><p>${coord}</p></div>`}
+    return `<div class="vx">${head}<div class="mid">${Y} = 0 &nbsp;→&nbsp; ${linHTML([[o.a,X]])} = ${fmt(o.c)} &nbsp;→&nbsp; ${X} = ${fmt(v[0])}</div><p>${coord}</p></div>`;
+  }
+  const sys=`<div class="mid">${sysHTML([`${linHTML([[L1.a,X],[L1.b,Y]])} = ${fmt(L1.c)}`,`${linHTML([[L2.a,X],[L2.b,Y]])} = ${fmt(L2.c)}`])}</div>`;
+  let sol;
+  const vert=[L1,L2].find(k=>k.b===0),hor=[L1,L2].find(k=>k.a===0);
+  if(vert){const o=vert===L1?L2:L1;sol=`<p>De la recta vertical, <span class="m">${X} = ${fmt(v[0])}</span>. Sustituimos en la otra:</p><div class="mid">${o.a===1?'':o.a===-1?'−':fmt(o.a)+'·'}${par(v[0])} ${o.b<0?'−':'+'} ${Math.abs(o.b)===1?'':fmt(Math.abs(o.b))}${Y} = ${fmt(o.c)} &nbsp;→&nbsp; ${Y} = ${fmt(v[1])}</div>`}
+  else if(hor){const o=hor===L1?L2:L1;sol=`<p>De la recta horizontal, <span class="m">${Y} = ${fmt(v[1])}</span>. Sustituimos en la otra:</p><div class="mid">${linHTML([[o.a,X]])} ${o.b<0?'−':'+'} ${Math.abs(o.b)===1?'':fmt(Math.abs(o.b))+'·'}${par(v[1])} = ${fmt(o.c)} &nbsp;→&nbsp; ${X} = ${fmt(v[0])}</div>`}
+  else{
+    const g=gcd(L1.b,L2.b);let k1=L2.b/g,k2=L1.b/g;if(k1<0){k1=-k1;k2=-k2}
+    const A=k1*L1.a-k2*L2.a,C=k1*L1.c-k2*L2.c;
+    sol=`<p>Por reducción (${k1===1?'':k1+'·'}${L1.n} ${k2>0?'−':'+'} ${Math.abs(k2)===1?'':Math.abs(k2)+'·'}${L2.n}) eliminamos la ${Y}:</p><div class="mid">${linHTML([[A,X]])} = ${fmt(C)} &nbsp;→&nbsp; ${X} = ${fmt(v[0])}</div>
+      <p>Sustituimos en ${L1.n}:</p><div class="mid">${L1.a===1?'':L1.a===-1?'−':fmt(L1.a)+'·'}${par(v[0])} ${L1.b<0?'−':'+'} ${Math.abs(L1.b)===1?'':fmt(Math.abs(L1.b))}${Y} = ${fmt(L1.c)} &nbsp;→&nbsp; ${Y} = ${fmt(v[1])}</div>`;
+  }
+  return `<div class="vx">${head}${sys}${sol}<p>${coord}</p></div>`;
+}
+function solve(P){
+  const c=P.ctx,[p,q]=P.obj,F=fnName(P),st=[],res=P.cons.filter(k=>k.kind==='res'),others=P.cons.filter(k=>k.kind!=='res');
+  P.view=view(P);
+  st.push({t:'Incógnitas y datos',h:`<p>Llamamos:</p><div class="mid">${X} = ${c.vx}</div><div class="mid">${Y} = ${c.vy}</div>
+    <p>Organizamos los datos en una tabla:</p><div class="tw"><table class="dt"><tr><th></th><th>${c.hx} (${X})</th><th>${c.hy} (${Y})</th><th>${P.type==='max'?'Disponible':'Mínimo necesario'}</th></tr>
+    ${res.map(k=>`<tr><td>${k.r.money?'Inversión (€)':(c.resF?'Cajas de '+k.r.w:k.r.w[0].toUpperCase()+k.r.w.slice(1)+' ('+k.r.u+')')}</td><td class="m">${fmt(k.a*(k.m||1))}</td><td class="m">${fmt(k.b*(k.m||1))}</td><td class="m">${fmt(k.c*(k.m||1))}</td></tr>`).join('')}
+    <tr><td>${P.type==='max'?'Beneficio (€)':'Coste (€)'}</td><td class="m">${fmt(p)}</td><td class="m">${fmt(q)}</td><td></td></tr></table></div>
+    ${others.length?`<p>Otras condiciones: ${others.map(k=>phrase(P,k).replace(/^Además, /,'')).join(' ')}</p>`:''}`});
+  const sysL=[...P.cons.map((k,i)=>`${natural(k)} &nbsp;<span class="note">(${rn(i)})</span>`),`${X} ≥ 0, &nbsp;${Y} ≥ 0`];
+  let h=`<p>Cada condición del enunciado es una inecuación. Además, las cantidades no pueden ser negativas:</p><div class="big">${sysHTML(sysL)}</div>`;
+  const conv=P.cons.map((k,i)=>({k,i})).filter(({k})=>k.m||k.kind==='ratio'||k.kind==='ratio2');
+  if(conv.length)h+=`<p>Escribimos todas con las incógnitas a la izquierda${P.cons.some(k=>k.m)?' y simplificamos':''}:</p>`+conv.map(({k,i})=>`<div class="mid">${rn(i)}: ${natural(k)} &nbsp;→&nbsp; ${ineq(k)}${k.m?` &nbsp;<span class="note">(dividiendo entre ${k.m})</span>`:''}</div>`).join('');
+  h+=`<p><b>Función objetivo</b> (lo que queremos ${P.type==='max'?'maximizar':'minimizar'}):</p><div class="box"><div class="mid">${F}(${X}, ${Y}) = ${linHTML([[p,X],[q,Y]])} &nbsp;→&nbsp; ${P.type==='max'?'máximo':'mínimo'}</div></div>`;
+  st.push({t:'Restricciones y función objetivo',h});
+  P.cons.forEach((_,i)=>st.push(lineStep(P,i)));
+  const g=plot(P,{region:true,verts:true});
+  st.push({t:'Región factible',h:`<p>La región factible es la parte común de todos los semiplanos, dentro del primer cuadrante (${X} ≥ 0, ${Y} ≥ 0). Cualquier punto de esa región cumple todas las restricciones.</p>${g.svg}
+    <p>${P.unb?`La región <b>no está acotada</b> (se extiende indefinidamente). Como queremos <b>minimizar</b> un coste con coeficientes positivos, el mínimo existe y se alcanza en un vértice.`:`La región está <b>acotada</b>: es un polígono de ${P.V.length} vértices. El ${P.type==='max'?'máximo':'mínimo'} se alcanza en uno de ellos.`}</p>`});
+  st.push({t:'Calculamos los vértices',h:`<p>Cada vértice es el punto de corte de dos rectas: resolvemos el sistema que forman.</p>`+P.V.map((v,i)=>solveVertex(P,v,String.fromCharCode(65+i))).join('')});
+  st.push({t:'Probamos la función objetivo en los vértices',h:`<p>Sustituimos cada vértice en <span class="m">${F}(${X}, ${Y}) = ${linHTML([[p,X],[q,Y]])}</span>:</p>
+    <div class="tw"><table class="dt"><tr><th>Vértice</th><th>(${X}, ${Y})</th><th>${F}(${X}, ${Y})</th><th>Valor</th></tr>
+    ${P.V.map((v,i)=>`<tr class="${i===P.bi?'best':''}"><td>${String.fromCharCode(65+i)}</td><td class="m">(${fmt(v[0])}, ${fmt(v[1])})</td><td class="m">${fmt(p)}·${par(v[0])} + ${fmt(q)}·${par(v[1])}</td><td class="m">${fmt(P.Z[i])} €</td></tr>`).join('')}</table></div>
+    <p>El valor ${P.type==='max'?'más alto':'más bajo'} se obtiene en el vértice <b>${String.fromCharCode(65+P.bi)}</b>.</p>`});
+  const [bx,by]=P.V[P.bi],best=P.Z[P.bi],g2=plot(P,{region:true,verts:true,best:true,level:best});
+  const zMax=Math.ceil(Math.max(...P.Z,best)*1.5/10)*10;
+  const ans=c.ans?c.ans(bx,by):`Hay que ${c.verb} <b>${fmt(bx)} ${c.px}</b> y <b>${fmt(by)} ${c.py}</b>.`;
+  st.push({t:'Solución',final:true,h:`<div class="answer">${ans} ${P.type==='max'?'El beneficio máximo es':'El coste mínimo es'} <b>${fmt(best)} €</b>.</div>${g2.svg}
+    <div class="lvl"><label class="small" for="r-${g2.key}">Recta de nivel ${F} = </label><input type="range" id="r-${g2.key}" data-k="${g2.key}" min="0" max="${zMax}" step="${Math.max(1,Math.round(zMax/200))}" value="${best}"><output id="o-${g2.key}">${fmt(best)} €</output></div>
+    <p class="note">La recta verde reúne los puntos con el mismo valor de ${F}. Muévela: ${P.type==='max'?'al aumentar el valor se desplaza hacia fuera, y la última posición en la que toca la región es el vértice óptimo':'al disminuir el valor se acerca al origen, y la última posición en la que toca la región es el vértice óptimo'}.</p>`});
+  return st;
+}
+
+globalThis.__T={genProblem,solve,statement,analyze};
+
+if(typeof document!=='undefined'&&document.getElementById('list')){
+  const $=id=>document.getElementById(id);let EX=[],sel='mix';
+  function setList(list){
+    EX=list.map(P=>({P,steps:null,shown:0}));
+    $('list').innerHTML=`<div class="list-head"><h2>Problemas</h2><span>Pulsa «Ver solución» para resolver cada problema paso a paso</span></div>`+
+      EX.map((e,i)=>`<div class="ex" id="ex${i}"><div class="ex-head"><span class="num">${i+1}</span><div class="stmt"><span class="tag ${e.P.type==='max'?'max':'min'}">${e.P.type==='max'?'Máximo':'Mínimo'}</span>${statement(e.P)}</div>
+        <button class="btn sm" data-a="open" data-i="${i}">Ver solución</button></div>
+        <div class="ex-body hidden" id="exb${i}"><div id="exs${i}"></div><div class="controls">
+          <button class="btn" data-a="next" data-i="${i}" id="nx${i}">Siguiente paso ▸</button>
+          <button class="btn alt" data-a="all" data-i="${i}" id="al${i}">Ver todos los pasos</button>
+          <button class="btn alt" data-a="hide" data-i="${i}" id="hd${i}">Volver a empezar</button>
+        </div><div class="progress" id="pg${i}"></div></div></div>`).join('');
+  }
+  function updEx(i){const e=EX[i];e.steps.forEach((_,j)=>$(`st${i}_${j}`).classList.toggle('hidden',j>=e.shown));
+    $('nx'+i).disabled=$('al'+i).disabled=e.shown>=e.steps.length;$('hd'+i).disabled=e.shown<=1;$('pg'+i).textContent=`Paso ${e.shown} de ${e.steps.length}`}
+  $('list').addEventListener('click',ev=>{
+    const b=ev.target.closest('button[data-a]');if(!b)return;const i=+b.dataset.i,e=EX[i],a=b.dataset.a;
+    if(a==='open'){const body=$('exb'+i),open=body.classList.contains('hidden');
+      if(open&&!e.steps){e.steps=solve(e.P);e.shown=1;$('exs'+i).innerHTML=e.steps.map((s,j)=>`<div class="step hidden ${s.final?'final':''}" id="st${i}_${j}"><h3><span class="num">${s.final?'✓':j+1}</span>${s.t}</h3>${s.h}</div>`).join('');updEx(i)}
+      body.classList.toggle('hidden',!open);$('ex'+i).classList.toggle('open',open);b.textContent=open?'Ocultar':'Ver solución';return}
+    if(a==='next'){e.shown++;updEx(i);$(`st${i}_${e.shown-1}`).scrollIntoView({behavior:'smooth',block:'nearest'})}
+    if(a==='all'){e.shown=e.steps.length;updEx(i)}
+    if(a==='hide'){e.shown=1;updEx(i)}
+  });
+  $('list').addEventListener('input',ev=>{
+    const r=ev.target.closest('input[data-k]');if(!r)return;const R=REG[r.dataset.k];if(!R)return;const z=+r.value,P=R.P;
+    const seg=clipLine({a:P.obj[0],b:P.obj[1],c:z},P.view.X,P.view.Y),ln=$('lv-'+r.dataset.k);
+    if(seg){ln.setAttribute('x1',R.sx(seg[0][0]));ln.setAttribute('y1',R.sy(seg[0][1]));ln.setAttribute('x2',R.sx(seg[1][0]));ln.setAttribute('y2',R.sy(seg[1][1]));ln.style.display=''}else ln.style.display='none';
+    $('o-'+r.dataset.k).textContent=fmt(z)+' €';
+  });
+  function generate(){
+    const types=sel==='mix'?shuffle(['max','max','min','na',pick(['max','min'])]):sel==='max'?['max','max','max','max','max']:sel==='min'?['min','min','min','min','min']:['na','na','na','na','na'];
+    const list=[],seen=new Set();let g=0;
+    for(const t of types){let P;do{P=genProblem(t)}while(seen.has(statement(P))&&g++<40);seen.add(statement(P));list.push(P)}
+    setList(list);
+  }
+  $('subs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.s;[...$('subs').children].forEach(x=>x.classList.toggle('on',x===b));generate()});
+  $('gen').addEventListener('click',generate);
+  generate();
+}
+}
+</script>
+</body>
+</html>
