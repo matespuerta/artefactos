@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trigonometría paso a paso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <style>
 /* VOICE: cuaderno de clase, mismo estilo que las páginas de polinomios y ecuaciones
    IDEA: cuaderno de trigonometría con pestañas; la circunferencia goniométrica se manipula con el dedo
@@ -12,16 +14,16 @@
    LAYOUT: cabecera, pestañas, panel de opciones y 5 ejercicios */
 :root{--paper:#f6f1e7;--card:#fffdf8;--soft:#fcf9f2;--ink:#1d2733;--onink:#fff;--muted:#6b6457;--line:#e3dacb;
   --accent:#c2410c;--accent-soft:#fbe6d9;--ok:#166534;--ok-soft:#dcf2e3;--bad:#9f1239;--bad-soft:#fbe4ea;--ang:#0e7490;--water:#bfdcef;--earth:#8a6d3b;--leaf:#4d8a3e;
-  --math:Georgia,'Cambria Math','Times New Roman',serif;color-scheme:light}
+  --math:'STIX Two Text','Cambria Math',serif;color-scheme:light}
 :root[data-theme=dark]{--paper:#14181d;--card:#1c2229;--soft:#181d23;--ink:#ece6da;--onink:#14181d;--muted:#a39c8f;--line:#333c46;
   --accent:#f0804a;--accent-soft:#3a2418;--ok:#7dd3a0;--ok-soft:#173226;--bad:#f49ab0;--bad-soft:#3b1a24;--ang:#5fd0e6;--water:#1f3d55;--earth:#b8945a;--leaf:#6fb35c;color-scheme:dark}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:#14181d;--card:#1c2229;--soft:#181d23;--ink:#ece6da;--onink:#14181d;--muted:#a39c8f;--line:#333c46;
   --accent:#f0804a;--accent-soft:#3a2418;--ok:#7dd3a0;--ok-soft:#173226;--bad:#f49ab0;--bad-soft:#3b1a24;--ang:#5fd0e6;--water:#1f3d55;--earth:#b8945a;--leaf:#6fb35c;color-scheme:dark}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.5;overflow-x:clip;
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'IBM Plex Sans',system-ui,sans-serif;line-height:1.5;overflow-x:clip;
   background-image:radial-gradient(circle at 1px 1px, color-mix(in srgb,var(--ink) 7%,transparent) 1px, transparent 0);background-size:22px 22px}
 .wrap{max-width:980px;margin:0 auto;padding:32px 20px 80px}
-header h1{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:clamp(28px,4.5vw,44px);margin:0 0 4px;letter-spacing:-.5px;line-height:1.08}
+header h1{font-family:'Fraunces',serif;font-weight:700;font-size:clamp(28px,4.5vw,44px);margin:0 0 4px;letter-spacing:-.5px;line-height:1.08}
 header p{margin:0;color:var(--muted)}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
 .tab{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 15px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;min-height:40px}
@@ -29,7 +31,7 @@ header p{margin:0;color:var(--muted)}
 .tab.on{background:var(--ink);border-color:var(--ink);color:var(--onink)}
 .tab:focus-visible,.btn:focus-visible,.seg button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:16px}
-.panel h2{font-family:Georgia,'Times New Roman',serif;font-weight:500;font-size:24px;margin:0 0 4px}
+.panel h2{font-family:'Fraunces',serif;font-weight:500;font-size:24px;margin:0 0 4px}
 .panel>p{margin:0 0 12px;color:var(--muted);font-size:15px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 label.small{font-size:13px;color:var(--muted);font-weight:500}
@@ -51,23 +53,23 @@ sup,sub{font-size:.68em}
 .frac>span:last-child{padding:.1em .25em 0}
 .rad{border-top:1.5px solid currentColor;padding:0 .12em;margin-left:1px}
 .list-head{margin:28px 0 4px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.list-head h2{font-family:Georgia,'Times New Roman',serif;font-weight:500;font-size:22px;margin:0}
+.list-head h2{font-family:'Fraunces',serif;font-weight:500;font-size:22px;margin:0}
 .list-head span{color:var(--muted);font-size:14px}
 .ex{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:14px;overflow:hidden}
 .ex.open{border-color:var(--ink)}
 .ex-head{display:flex;align-items:center;gap:14px;padding:14px 18px}
 .stmt{flex:1;font-family:var(--math);font-size:clamp(18px,2.8vw,23px);overflow-x:auto;white-space:nowrap;padding:4px 0}
-.stmt .lead{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:13px;color:var(--muted);margin-right:8px}
-.stmt.prob{white-space:normal;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.55}
+.stmt .lead{font-family:'IBM Plex Sans';font-size:13px;color:var(--muted);margin-right:8px}
+.stmt.prob{white-space:normal;font-family:'IBM Plex Sans';font-size:16px;line-height:1.55}
 .ex-body{border-top:1px solid var(--line);padding:6px 18px 18px;background:var(--soft)}
 .controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
 .progress{font-size:13px;color:var(--muted);text-align:center;margin-top:8px}
-.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:13px;font-weight:600;flex:none}
+.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-family:'IBM Plex Sans';font-size:13px;font-weight:600;flex:none}
 .ex-head .num{background:var(--ink);color:var(--onink)}
 .step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-top:12px;animation:in .35s ease}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.step{animation:none}}
-.step h3{margin:0 0 8px;font-family:Georgia,'Times New Roman',serif;font-weight:500;font-size:19px;display:flex;gap:10px;align-items:center}
+.step h3{margin:0 0 8px;font-family:'Fraunces',serif;font-weight:500;font-size:19px;display:flex;gap:10px;align-items:center}
 .step p{margin:6px 0}
 .note{font-size:13.5px;color:var(--muted)}
 .box{background:var(--accent-soft);border-radius:10px;padding:8px 14px;margin-top:10px;overflow-x:auto}
@@ -75,7 +77,7 @@ sup,sub{font-size:.68em}
 .rootlist{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
 .root{font-family:var(--math);font-size:19px;background:var(--ok-soft);color:var(--ok);padding:5px 12px;border-radius:10px;white-space:nowrap}
 .warn{background:var(--bad-soft);color:var(--bad);border-radius:10px;padding:10px 14px}
-.badt{color:var(--bad);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px}
+.badt{color:var(--bad);font-family:'IBM Plex Sans';font-size:15px}
 .sys{display:inline-flex;align-items:center;gap:4px;vertical-align:middle}
 .sys .brace{font-size:2.5em;font-weight:300;line-height:1;font-family:var(--math)}
 .sys .eqs{display:flex;flex-direction:column;gap:2px}
@@ -98,7 +100,7 @@ sup,sub{font-size:.68em}
 .presets button.on{border-color:var(--accent);color:var(--accent);font-weight:600}
 .astc{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:10px;font-size:13px;max-width:280px}
 .astc div{border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--card)}
-.astc b{font-family:Georgia,'Times New Roman',serif}
+.astc b{font-family:'Fraunces',serif}
 svg .ax{stroke:var(--muted);stroke-width:1.2}
 svg .cir{fill:none;stroke:var(--ink);stroke-width:1.8}
 svg .gl{stroke:var(--ang);stroke-dasharray:5 4;stroke-width:1.6}
@@ -109,7 +111,8 @@ svg .ry.b,svg .cs.b,svg .sn.b{stroke:var(--ok)}
 svg .cs,svg .sn{stroke-width:5;stroke-linecap:round}
 svg .pr{stroke:var(--muted);stroke-dasharray:3 4;stroke-width:1.2}
 svg .dt{fill:var(--ink)} svg .dt.a{fill:var(--accent)} svg .dt.b{fill:var(--ok)}
-svg .ga{fill:none;stroke-width:2} svg .ga.a{stroke:var(--accent)} svg .ga.b{stroke:var(--ok)}
+.sgt{overflow-x:auto;margin:8px 0}.sgt table{border-collapse:collapse;font-size:14px;width:100%}.sgt th,.sgt td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;white-space:nowrap}.sgt th{font-size:12.5px;color:var(--muted);font-weight:600}.sgt td.m{font-family:var(--math);font-size:17px}
+svg .ga{fill:none;stroke-width:2} svg .ga.a{stroke:var(--accent)} svg .ga.b{stroke:var(--ok)} svg .ga.k{stroke:var(--ink)} svg .ry.k{stroke:var(--ink)} svg .rot{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-dasharray:5 4}
 svg text{font-family:var(--math);font-size:15px;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
 svg text.a{fill:var(--accent)} svg text.b{fill:var(--ok)} svg text.ql{fill:var(--muted);font-size:14px} svg text.sm{font-size:12px;fill:var(--muted)}
 svg .handle{fill:var(--accent);stroke:var(--card);stroke-width:3}
@@ -158,7 +161,6 @@ body>h1,body .wrap>h1:first-child,body .wrap>header h1{padding-right:64px}
 </head>
 <body>
 <a class="logo-centro" href="../" title="IES Puerta de Cuartos · Departamento de Matemáticas"><img src="../logo.png" alt="Logo del IES Puerta de Cuartos, Departamento de Matemáticas"></a>
-
 <div class="wrap">
   <header>
     <h1>Trigonometría</h1>
@@ -186,7 +188,7 @@ body>h1,body .wrap>h1:first-child,body .wrap>header h1{padding-right:64px}
         <label class="small"><input type="checkbox" id="grad"> radianes</label>
       </div>
       <div class="presets" id="gpre"></div>
-      <p class="note" style="margin-top:10px">Arrastra el punto naranja o elige un ángulo. El punto verde es el ángulo del primer cuadrante con el que se relaciona. Debajo tienes ejercicios para practicar.</p>
+      <p class="note" id="gnote" style="margin-top:10px">Arrastra el punto naranja o elige un ángulo. El punto verde es el ángulo del primer cuadrante con el que se relaciona. Debajo tienes ejercicios para practicar.</p>
     </div>
     <div class="row">
       <div class="row" id="subRow"><label class="small">Tipo</label><div class="seg" id="subs"></div></div>
@@ -282,6 +284,8 @@ function miniCircle(o){
   if(o.v!=null){const x=o.v*R;s+=`<line x1="${x}" y1="-112" x2="${x}" y2="112" class="gl"/>`}
   if(o.arc!=null)s+=`<path d="${arcPath(0,o.arc,22)}" class="ga a"/>`;
   if(o.arcb!=null)s+=`<path d="${arcPath(0,o.arcb,34)}" class="ga b"/>`;
+  if(o.bis){const b=o.bis*112;s+=`<line x1="${-112}" y1="${b}" x2="112" y2="${-b}" class="sy"/><text x="${100}" y="${-o.bis*100-8}" class="sm" text-anchor="middle">${o.bis>0?'y = x':'y = −x'}</text>`}
+  if(o.rot)s+=`<path d="${arcPath(o.rot[0],o.rot[1],56)}" class="rot"/>`;
   if(o.sym){const [p,q]=o.sym.map(a=>[R*cosD(a),-R*sinD(a)]);s+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" class="sy"/>`}
   (o.rays||[]).forEach(r=>{const x=R*cosD(r.a),y=-R*sinD(r.a),lx=(R+21)*cosD(r.a),ly=-(R+19)*sinD(r.a);
     s+=`<line x1="0" y1="0" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="ry ${r.c||''}" ${r.d?'stroke-dasharray="4 4"':''}/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" class="dt ${r.c||''}"/>`+
@@ -305,6 +309,42 @@ function genRed(T){
 function valLine(fn,a,b,rel){
   const ex=exact(fn,b);const sgn=rel<0?'−':'';
   return `<div class="mid">${fn} ${fmt(a)}° = ${sgn}${fn} ${b}°${ex!==null?` = <b>${rel<0&&ex!=='0'?(ex.startsWith('−')?ex.slice(1):'−'+ex):ex}</b>`:` ≈ <b>${nd(rel*trigV(fn,b),4)}</b>`}</div>`;
+}
+/* ---------- ángulos complementarios (relación a través de 90° y 270°) ---------- */
+const SWP={sen:'cos',cos:'sen',tg:'tg'};
+function compInfo(a){a=norm360(a);const q=quadOf(a);if(!q)return null;
+  const D={1:{base:90,sg:-1,rel:{sen:1,cos:1,tg:1},bis:1,how:'α y β son <b>complementarios</b> (suman 90°): P y P′ son simétricos respecto de la bisectriz <i>y</i> = <i>x</i>, así que se <b>intercambian</b> sus coordenadas.'},
+    2:{base:90,sg:1,rel:{sen:1,cos:-1,tg:-1},rot:1,how:'P se obtiene <b>girando P′ 90°</b> en sentido antihorario: la altura de P (su seno) es la anchura de P′ (su coseno), y la anchura de P es la altura de P′ cambiada de signo.'},
+    3:{base:270,sg:-1,rel:{sen:-1,cos:-1,tg:1},bis:-1,how:'P y P′ son simétricos respecto de la bisectriz <i>y</i> = −<i>x</i>: las coordenadas se <b>intercambian</b> y además <b>cambian de signo</b>.'},
+    4:{base:270,sg:1,rel:{sen:-1,cos:1,tg:-1},rot:-1,how:'P se obtiene <b>girando P′ 90°</b> en sentido horario: la anchura de P (su coseno) es la altura de P′ (su seno), y la altura de P es la anchura de P′ cambiada de signo.'}}[q];
+  const be=D.sg<0?D.base-a:a-D.base;return {...D,q,be,f:`${D.base}° ${D.sg<0?'−':'+'} ${be}°`};
+}
+function compLine(f,a,be,r,big){const ex=exact(f,a),rhs=f==='tg'?fracBox(1,`tg ${be}°`):`${SWP[f]} ${be}°`;
+  return `<div class="mid">${f} ${fmt(a)}° = ${r<0?'<span class="neg">−</span>':''}${rhs} ${ex!==null?'= '+(big?'<b>'+ex+'</b>':ex):'≈ '+(big?'<b>'+nd(trigV(f,a),4)+'</b>':nd(trigV(f,a),4))}</div>`}
+function compSigns(a,C,full){
+  const q=C.q,be=C.be,Q=['','I','II','III','IV'][q],nm={sen:'seno',cos:'coseno',tg:'tangente'},to={sen:'cos',cos:'sen',tg:'1/tg'};
+  const rows=['sen','cos','tg'].map(f=>{const sg=SIGN[f][q-1],rhs=f==='tg'?fracBox(1,`tg ${be}°`):`${SWP[f]} ${be}°`;
+    const res=`<span class="${sg>0?'pos':'neg'}">${sg>0?'+':'−'}</span>${rhs}`;
+    return full?`<tr><td class="m">${f} ${a}°</td><td><span class="${sg>0?'pos':'neg'}">${sg>0?'positivo (+)':'negativo (−)'}</span></td><td class="m">${f} → ${to[f]}</td><td class="m">${f} ${a}° = ${res}</td></tr>`
+      :`<tr><td class="m">${f} ${a}°</td><td><span class="${sg>0?'pos':'neg'}">${sg>0?'+':'−'}</span></td><td class="m">${res}</td></tr>`}).join('');
+  return (full?`<p><b>¿Y el signo?</b> Las razones de β = ${be}° son todas positivas (está en el primer cuadrante). Por eso el signo de cada resultado lo decide la razón de <b>α</b> en su cuadrante: si allí es negativa, al pasar de seno a coseno (o de coseno a seno) hay que <b>poner un signo −</b> delante.</p>`:'')+
+    `<div class="sgt"><table>${full?`<tr><th>Razón</th><th>Signo en el cuadrante ${Q}</th><th>Se cambia por</th><th>Resultado</th></tr>`:`<tr><th>Razón</th><th>Signo en ${Q}</th><th>Queda</th></tr>`}${rows}</table></div>`+
+    (full?`<p class="note">${q===1?'En el primer cuadrante todas son positivas: se cambia la razón pero no aparece ningún signo −.':q===2?'En el cuadrante II solo el seno es positivo: el coseno y la tangente llevan signo −.':q===3?'En el cuadrante III solo la tangente es positiva: el seno y el coseno llevan signo −.':'En el cuadrante IV solo el coseno es positivo: el seno y la tangente llevan signo −.'}</p>`:'');
+}
+function genComp(T){const b=pick([30,45,60,30,60,20,35,40,50,70,25,15]),q=T==='mix'?ri(1,4):+T;
+  return {a:q===1?90-b:q===2?90+b:q===3?270-b:270+b}}
+function solveComp(E){
+  const a=E.a,C=compInfo(a),be=C.be,st=[];
+  const rot=C.rot?(C.rot>0?[be,a]:[be-90,be]):null;
+  st.push({t:'Dibujo en la circunferencia',h:miniCircle({rays:[{a,c:'a',l:fd(a)},{a:be,c:'b',l:fd(be)}],arc:a,arcb:be,bis:C.bis,rot,sym:C.bis?[a,be]:null})+
+    `<p>Buscamos un ángulo β del primer cuadrante que, sumado o restado a <b>${C.base}°</b>, dé ${a}°.</p>`});
+  st.push({t:'Relacionamos α con 90° o 270°',h:`<div class="mid">${a}° = ${C.f} &nbsp;&nbsp;(β = ${be}°)</div><p>${C.how}</p>`});
+  st.push({t:'El seno pasa a coseno',h:`<p>Al relacionar con 90° o 270°, las razones <b>cambian</b>: el seno de α se expresa con el coseno de β, el coseno con el seno, y la tangente con la inversa de la tangente (la cotangente):</p>
+    <div class="mid">sen → cos &nbsp;&nbsp; cos → sen &nbsp;&nbsp; tg → ${fracBox(1,'tg')}</div>
+    ${compSigns(a,C,true)}`});
+  st.push({t:'Solución',final:true,h:['sen','cos','tg'].map(f=>compLine(f,a,be,C.rel[f],true)).join('')+
+    (C.q!==1?`<p class="note">También se podría relacionar ${a}° con ${refAng(a)}° (pestaña «Circunferencia goniométrica»), conservando el seno y el coseno; aquí lo hacemos con β = ${be}°, a través de ${C.base}°, y por eso el seno pasa a coseno.</p>`:'')});
+  return st;
 }
 function solveRed(E){
   const a=E.a,a1=norm360(a),q=quadOf(a1),b=refAng(a1),st=[];
@@ -1016,6 +1056,9 @@ const TABS=[
   {id:'circunferencia',name:'Circunferencia goniométrica',desc:'Cómo se relacionan las razones de un ángulo de cualquier cuadrante con las de un ángulo del primer cuadrante.',
     subs:[['mix','Mezcla'],['II','2.º cuadrante'],['III','3.er cuadrante'],['IV','4.º cuadrante'],['big','Mayores de 360° y negativos']],
     make:s=>{const E=genRed(s);return {E,stmt:`<span class="lead">Expresa en función del 1.er cuadrante</span>sen ${fmt(E.a)}°, &nbsp;cos ${fmt(E.a)}°, &nbsp;tg ${fmt(E.a)}°`,solve:()=>solveRed(E)}}},
+  {id:'complementarios',name:'Ángulos complementarios',desc:'',
+    subs:[['mix','Mezcla'],['1','90° − β (1.er cuadrante)'],['2','90° + β (2.º cuadrante)'],['3','270° − β (3.er cuadrante)'],['4','270° + β (4.º cuadrante)']],
+    make:s=>{const E=genComp(s);return {E,stmt:`<span class="lead">Expresa con razones de su complementario</span>sen ${E.a}°, &nbsp;cos ${E.a}°, &nbsp;tg ${E.a}°`,solve:()=>solveComp(E)}}},
   {id:'ecuaciones',name:'Ecuaciones',desc:'Ecuaciones trigonométricas: solución general (con k ∈ ℤ) y soluciones entre 0° y 360°.',
     subs:[['mix','Mezcla'],['basica','Elementales'],['angulo','Ángulo compuesto'],['factor','Factorizando'],['cuad','De segundo grado']],
     make:s=>{const E=genEq(s);return {E,stmt:stmtEq(E),solve:()=>solveEq(E)}}},
@@ -1029,7 +1072,7 @@ const TABS=[
     subs:[['mix','Mezcla'],['seno','Teorema del seno'],['coseno','Teorema del coseno'],['resolver','Resolver triángulos'],['3d','Problemas en 3D']],
     make:(s,i)=>probMake(s==='seno'?SENO:s==='coseno'?COSENO:s==='3d'?TRES:RESOL)(s,i)},
 ];
-globalThis.__TABS=TABS;
+globalThis.__TABS=TABS;globalThis.__C=compInfo;
 
 if(typeof document!=='undefined'&&document.getElementById('list')){
   const $=id=>document.getElementById(id);
@@ -1037,7 +1080,7 @@ if(typeof document!=='undefined'&&document.getElementById('list')){
   /* ---- circunferencia interactiva ---- */
   let gA=150;
   const radStr=a=>{if(a%15===0){const g=gcd(a,180),p=a/g,q=180/g;return a===0?'0 rad':(p===1?'':p)+'π'+(q===1?'':'/'+q)+' rad'}return '≈ '+nd(rad(a),3)+' rad'};
-  function drawG(){
+  function drawR(){
     const al=norm360(gA),R=140,q=quadOf(al),be=refAng(al),P=[R*cosD(al),-R*sinD(al)],Q=[R*cosD(be),-R*sinD(be)];
     let s=`<line x1="-178" y1="0" x2="178" y2="0" class="ax"/><line x1="0" y1="-178" x2="0" y2="178" class="ax"/><circle r="${R}" class="cir"/>`;
     s+=[['I',100,-100],['II',-100,-100],['III',-100,100],['IV',100,100]].map(([t,x,y])=>`<text x="${x}" y="${y}" class="ql" text-anchor="middle" dominant-baseline="middle">${t}</text>`).join('');
@@ -1066,6 +1109,38 @@ if(typeof document!=='undefined'&&document.getElementById('list')){
       h+=`<div class="grel">${['sen','cos','tg'].map(f=>{const r=RI.rel[f],ex=exact(f,al);return `<div class="mid">${f} ${al}° = ${r<0?'<span class="neg">−</span>':'<span class="pos">+</span>'}${f} ${be}° ${ex!==null?'= '+ex:'≈ '+nd(trigV(f,al),4)}</div>`}).join('')}</div>`;
     }
     $('ginfo').innerHTML=h;
+  }
+  function drawC(){
+    const al=norm360(gA),R=140,q=quadOf(al),P=[R*cosD(al),-R*sinD(al)];
+    let s=`<line x1="-178" y1="0" x2="178" y2="0" class="ax"/><line x1="0" y1="-178" x2="0" y2="178" class="ax"/><circle r="${R}" class="cir"/>`;
+    s+=[['I',100,-100],['II',-100,-100],['III',-100,100],['IV',100,100]].map(([t,x,y])=>`<text x="${x}" y="${y}" class="ql" text-anchor="middle" dominant-baseline="middle">${t}</text>`).join('');
+    const showRad=$('grad').checked;
+    let h=`<div class="gbig">α = ${showRad?radStr(al):al+'°'}</div>`;
+    if(!q){
+      s+=`<line x1="0" y1="0" x2="${P[0]}" y2="${P[1]}" class="ry a"/><circle cx="${P[0]}" cy="${P[1]}" r="11" class="handle"/>`;
+      h+=`<p class="gq">Ángulo sobre un eje: elige otro ángulo para ver la relación.</p><div class="grel">${['sen','cos','tg'].map(f=>`<div class="mid">${f} ${al}° = ${exact(f,al)}</div>`).join('')}</div>`;
+    }else{
+      const C=compInfo(al),be=C.be,Q=[R*cosD(be),-R*sinD(be)];
+      if(C.bis){const b=C.bis*170;s+=`<line x1="-170" y1="${b}" x2="170" y2="${-b}" class="sy"/><text x="150" y="${-C.bis*150-10}" class="sm" text-anchor="middle">${C.bis>0?'y = x':'y = −x'}</text>`}
+      if(C.rot){const r=C.rot>0?[be,al]:[be-90,be],m=(r[0]+r[1])/2;s+=`<path d="${arcPath(r[0],r[1],92)}" class="rot"/><text x="${108*cosD(m)}" y="${-108*sinD(m)}" class="sm" text-anchor="middle" dominant-baseline="middle">90°</text>`}
+      s+=`<path d="${arcPath(0,be,52)}" class="ga k"/><text x="${66*cosD(be/2)}" y="${-66*sinD(be/2)}" text-anchor="middle" dominant-baseline="middle">β</text>`;
+      s+=`<line x1="0" y1="0" x2="${Q[0]}" y2="${Q[1]}" class="ry k"/>`;
+      s+=`<line x1="0" y1="${Q[1]}" x2="${Q[0]}" y2="${Q[1]}" class="cs a" opacity=".8"/><line x1="0" y1="0" x2="0" y2="${Q[1]}" class="sn b" opacity=".8"/>`;
+      s+=`<circle cx="${Q[0]}" cy="${Q[1]}" r="6" class="dt"/><text x="${(R+20)*cosD(be)}" y="${-(R+18)*sinD(be)}" text-anchor="middle" dominant-baseline="middle">P′</text>`;
+      s+=`<line x1="${P[0]}" y1="${P[1]}" x2="${Q[0]}" y2="${Q[1]}" class="sy"/>`;
+      s+=`<path d="${arcPath(0,al,32)}" class="ga a"/><text x="${44*cosD(al/2)}" y="${-44*sinD(al/2)}" class="a" text-anchor="middle" dominant-baseline="middle">α</text>`;
+      s+=`<line x1="0" y1="0" x2="${P[0]}" y2="${P[1]}" class="ry a"/><line x1="0" y1="0" x2="${P[0]}" y2="0" class="cs b"/><line x1="${P[0]}" y1="0" x2="${P[0]}" y2="${P[1]}" class="sn a"/>`;
+      s+=`<text x="${(R+20)*cosD(al)}" y="${-(R+18)*sinD(al)}" class="a" text-anchor="middle" dominant-baseline="middle">P</text><circle cx="${P[0]}" cy="${P[1]}" r="11" class="handle"/>`;
+      h+=`<div class="gsub">${showRad?al+'°':radStr(al)} · <span style="color:var(--accent);font-weight:600">naranja</span>: seno de α = coseno de β · <span style="color:var(--ok);font-weight:600">verde</span>: coseno de α y seno de β</div>`;
+      h+=`<p class="gq">Cuadrante ${['','I','II','III','IV'][q]} · α = ${C.f} &nbsp;(β = ${be}°)</p><p class="note" style="margin:0">${C.how.replace(/<\/?b>/g,'')}</p>`;
+      h+=`<div class="grel">${['sen','cos','tg'].map(f=>compLine(f,al,be,C.rel[f],false)).join('')}</div>`;
+      h+=`<p class="note" style="margin:10px 0 4px">El signo lo pone la razón de α en el cuadrante ${['','I','II','III','IV'][q]}; las de β siempre son positivas:</p>`+compSigns(al,C,false);
+    }
+    $('gsvg').innerHTML=s;$('ginfo').innerHTML=h;
+  }
+  function drawG(){
+    const comp=TABS[cur].id==='complementarios';(comp?drawC:drawR)();const al=norm360(gA);
+    $('gnote').textContent=comp?'Arrastra el punto naranja o elige un ángulo. El punto P′ es el ángulo β del primer cuadrante que se suma o se resta a 90° o a 270°. Fíjate en que los segmentos del mismo color miden lo mismo: el seno de α es el coseno de β. Debajo tienes ejercicios.':'Arrastra el punto naranja o elige un ángulo. El punto verde es el ángulo del primer cuadrante con el que se relaciona. Debajo tienes ejercicios para practicar.';
     $('grange').value=al;if(document.activeElement!==$('gnum'))$('gnum').value=gA;
     [...$('gpre').children].forEach(b=>b.classList.toggle('on',+b.dataset.a===al));
   }
@@ -1083,7 +1158,7 @@ if(typeof document!=='undefined'&&document.getElementById('list')){
   /* ---- listas de ejercicios ---- */
   function setList(list){
     const T=TABS[cur];EX=list.map(e=>({...e,steps:null,shown:0}));
-    $('list').innerHTML=`<div class="list-head"><h2>${T.id==='circunferencia'?'Ejercicios':T.name}</h2><span>Pulsa «Ver solución» para resolver cada ejercicio paso a paso</span></div>`+
+    $('list').innerHTML=`<div class="list-head"><h2>${T.id==='circunferencia'||T.id==='complementarios'?'Ejercicios':T.name}</h2><span>Pulsa «Ver solución» para resolver cada ejercicio paso a paso</span></div>`+
       EX.map((e,i)=>`<div class="ex" id="ex${i}">
         <div class="ex-head"><span class="num">${i+1}</span><div class="stmt ${e.cls||''}">${e.stmt}</div>
           <button class="btn sm" data-a="open" data-i="${i}">Ver solución</button></div>
@@ -1114,8 +1189,8 @@ if(typeof document!=='undefined'&&document.getElementById('list')){
   function renderTab(){
     const T=TABS[cur];
     $('tabs').innerHTML=TABS.map((t,i)=>`<button class="tab ${i===cur?'on':''}" data-t="${i}" aria-selected="${i===cur}">${t.name}</button>`).join('');
-    $('pTitle').textContent=T.name;$('pDesc').textContent=T.desc;
-    $('gonio').classList.toggle('hidden',T.id!=='circunferencia');if(T.id==='circunferencia')drawG();
+    $('pTitle').textContent=T.name;$('pDesc').textContent=T.desc;$('pDesc').classList.toggle('hidden',!T.desc);
+    const gw=T.id==='circunferencia'||T.id==='complementarios';$('gonio').classList.toggle('hidden',!gw);if(gw)drawG();
     const sel=subSel[T.id]||'mix';$('subs').innerHTML=T.subs.map(([k,l])=>`<button data-s="${k}" class="${k===sel?'on':''}">${l}</button>`).join('');
     generate();
   }
