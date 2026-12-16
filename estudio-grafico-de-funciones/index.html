@@ -58,6 +58,12 @@ h2{font-size:1.05rem;margin:2px 0 6px}
 #qo button.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
 #qf{font-size:.9rem;margin:6px 0}
 #qf .okm{color:var(--ok);font-weight:600}#qf .kom{color:var(--bad);font-weight:600}
+#simbox{margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:8px}
+#simbox .seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+#simbox .seg button{flex:1;min-width:120px}
+#simbox input[type=range]{width:100%;accent-color:var(--warm)}
+#fmsg{font-size:.9rem;margin-top:6px;min-height:3.2em}
+#fmsg .okm{color:var(--ok);font-weight:700}
 table.pt{border-collapse:collapse;width:100%;font-size:.88rem;margin:4px 0}
 table.pt th,table.pt td{border:1px solid var(--line);padding:3px 6px;text-align:center}
 </style>
@@ -107,6 +113,11 @@ details{font-size:.88rem;color:var(--mut);margin-top:6px}code{font-family:ui-mon
  <aside class="card">
   <h2 id="ftitle"></h2><div class="def" id="def"></div>
   <div id="now" aria-live="off"></div>
+   <div id="simbox" hidden>
+    <div class="seg" role="group" aria-label="Dobleces"><button id="f1">1 · Doblar el eje Y</button><button id="f2">2 · Doblar también el eje X</button><button id="f0">↺ Desdoblar</button></div>
+    <input type="range" id="fd" min="0" max="200" value="0" aria-label="Cuánto se dobla (0 a 1: eje Y; 1 a 2: eje X)">
+    <div id="fmsg" aria-live="polite"></div>
+   </div>
   <button id="show">Ver solución</button>
   <div id="sol" hidden></div>
    <div id="ptsbox" hidden>
@@ -657,7 +668,7 @@ const FEATS=[
 ['ext','Extremos relativos',r`Máximo: el coche pasa de subir a bajar. Mínimo: pasa de bajar a subir. En general, $f(x_0)$ es mayor (o menor) que en los puntos muy cercanos.`],
 ['aco','Acotación',r`Cota superior: $f(x)\le k$. Cota inferior: $f(x)\ge k$. La menor cota superior es el supremo y la mayor cota inferior, el ínfimo.`],
 ['abs','Extremos absolutos',r`Si la función alcanza el supremo, es el máximo absoluto; si alcanza el ínfimo, es el mínimo absoluto.`],
-['sim','Simetría',r`Par: $f(-x)=f(x)$. Impar: $f(-x)=-f(x)$. El coche morado va siempre en $-x$.`],
+['sim','Simetría',r`Par: $f(-x)=f(x)$; <b>doblando por el eje $Y$</b> las dos mitades coinciden. Impar: $f(-x)=-f(x)$; <b>doblando primero por el eje $Y$ y luego por el eje $X$</b> coinciden. El coche morado va siempre en $-x$. Prueba los dobleces de abajo.`],
 ['per','Periodicidad',r`Periódica de período $T$: $f(x)=f(x+T)$. El coche morado va separado una distancia fija en el eje $X$.`],
 ['asi','Asíntotas',r`Rectas a las que la gráfica se acerca indefinidamente.`]];
 const $=id=>document.getElementById(id), svg=$('g');
@@ -780,7 +791,7 @@ function marks(){
     if(y!==null&&F.ha.length&&Math.abs(y)<y1)s+=line(X(x),Y(y),X(x),Y(F.ha[0]),'warm',3);
     s+=guideX();
   }
-  if(feat==='sim'){
+  if(feat==='sim'&&!fold){
     const m=val(-x);s+=guideX()+guideY()+tick(x,'x','acc')+tick(-x,'−x','vio');
     if(m!==null){s+=line(X(-x),Yc(m),X(-x),ax,'vio',1.5,'5 4')+line(X(-x),Yc(m),ay,Yc(m),'vio',1.5,'5 4');
       if(y!==null&&F.par)s+=line(X(x),Yc(y),X(-x),Yc(m),'warm',2.5)+(F.par==='impar'?dot(ay,ax,'warm',true,4):'')}
@@ -806,19 +817,20 @@ function draw(){
   for(let i=Math.ceil(x0/stx)*stx;i<=x1;i+=stx)s+=line(X(i),Y(y0),X(i),Y(y1),'grid')+(i?`<text x="${X(i)}" y="${Y(0)+38}" fill="var(--mut)" font-size="11" text-anchor="middle">${fmt(i)}</text>`:'');
   for(let j=Math.ceil(y0/sty)*sty;j<=y1;j+=sty)s+=line(X(x0),Y(j),X(x1),Y(j),'grid')+(j?`<text x="${X(0)-7}" y="${Y(j)+4}" fill="var(--mut)" font-size="11" text-anchor="end">${fmt(j)}</text>`:'');
   s+=line(X(x0),Y(0),X(x1),Y(0),'ink',1.5)+line(X(0),Y(y0),X(0),Y(y1),'ink',1.5)+text(W-10,Y(0)-8,'X','ink','end')+text(X(0)+12,Y(y1)+2,'Y');
-  for(const p of F.pieces){s+=path(p,x0,x1,'curve',2.5);
+  if(foldOn())s+=fold>1?line(X(x0),Y(0),X(x1),Y(0),'warm',4,'10 6')+text(X(x1)-6,Y(0)+22,'doblez: eje X','warm','end'):line(X(0),Y(y0),X(0),Y(y1),'warm',4,'10 6')+text(X(0)+8,Y(y1)+36,'doblez: eje Y','warm','start');
+  for(const p of F.pieces){if(foldOn()){s+=foldCurves(p);continue}s+=path(p,x0,x1,'curve',2.5);
     for(const [e,c] of [[p.a,p.ca],[p.b,p.cb]])if(e>x0&&e<x1){const v=F.va.includes(e)?null:p.f(e);
       if(v!==null&&v>=y0&&v<=y1&&(c||!pieceAt(e)||Math.abs(val(e)-v)>1e-9))s+=dot(X(e),Y(v),'curve',c,4.5)}}
   s+=marks();
-  if(feat==='sim')s+=drawCar(-x,'vio');
+  if(feat==='sim'&&!fold)s+=drawCar(-x,'vio');
   if(feat==='per')s+=drawCar(other(),'vio');
-  if(!qzHide())s+=drawCar(x,'acc');
+  if(!qzHide()&&!foldOn())s+=drawCar(x,'acc');
   svg.innerHTML=s;
   $('sx').value=Math.round((x-x0)/(x1-x0)*1000);
-  now();
+  now();if(feat==='sim')simRefresh();
   const box=$('sol');const show=full();
   const key=F.name+F.win[1]+feat+show+(feat==='pts'?pmode+kv:'');
-  if(box.dataset.key!==key){box.dataset.key=key;box.hidden=!show;box.innerHTML=show?'<h2>Solución</h2>'+(feat==='pts'?solPts():F.sol[feat]):'';tex(box);
+  if(box.dataset.key!==key){box.dataset.key=key;box.hidden=!show;box.innerHTML=show?'<h2>Solución</h2>'+(feat==='pts'?solPts():feat==='sim'?F.sol.sim+simNote():F.sol[feat]):'';tex(box);
     $('show').textContent=sol?'Ocultar solución':'Ver solución'}
 }
 function now(){
@@ -846,12 +858,12 @@ function now(){
 }
 const LEG={pts:[['acc','x (entrada)'],['warm','f(x) (salida)'],['ok','punto de la gráfica']],dom:[['ok','en el dominio'],['bad','fuera del dominio']],rec:[['ok','recorrido (eje Y)']],cor:[['ok','f > 0'],['warm','f < 0'],['acc','cortes']],
 con:[['ok','continua'],['bad','discontinuidad']],mon:[['ok','creciente'],['bad','decreciente'],['flat','constante']],ext:[['bad','máximo'],['vio','mínimo']],
-aco:[['bad','supremo'],['vio','ínfimo']],abs:[['bad','máximo absoluto'],['vio','mínimo absoluto']],sim:[['acc','coche en x'],['vio','coche en −x']],per:[['acc','coche en x'],['vio','coche desplazado'],['warm','T']],asi:[['vio','asíntota']]};
+aco:[['bad','supremo'],['vio','ínfimo']],abs:[['bad','máximo absoluto'],['vio','mínimo absoluto']],sim:[['acc','coche en x'],['vio','coche en −x / mitad que se dobla'],['warm','doblez'],['ok','coinciden']],per:[['acc','coche en x'],['vio','coche desplazado'],['warm','T']],asi:[['vio','asíntota']]};
 function setup(){
   const d=FEATS.find(f=>f[0]===feat);$('ftitle').textContent=d[1];$('def').innerHTML=d[2];tex($('def'));
   $('legend').innerHTML=LEG[feat].map(([c,l])=>`<span><i style="background:var(--${c})"></i>${l}</span>`).join('');
   $('pctrl').hidden=!(feat==='per'&&!F.T);
-  ptsUI();
+  ptsUI();simUI();
   const sp=$('sp');sp.min=.5;sp.max=(F.win[1]-F.win[0])/2;sp.step=.1;sp.value=shift;$('pv').textContent='T = '+fmt(shift);
   [...$('fns').children].forEach((b,i)=>b.setAttribute('aria-pressed',i<FUNCS.length?FUNCS[i]===F:F.id==='mia'));
   [...$('feats').children].forEach((b,i)=>b.setAttribute('aria-pressed',FEATS[i][0]===feat));
@@ -1066,6 +1078,72 @@ function answerQ(i){
 }
 $('qnx').onclick=nextQ;
 $('prac').addEventListener('toggle',()=>{if($('prac').open)nextQ();else{qz=null;draw()}});
+
+/* ===== Simetría: dobleces ===== */
+let fold=0,foldRaf=0;
+const foldOn=()=>feat==='sim'&&fold>0;
+function pathF(p,from,to,c,w,fx,fy,attr){
+  const a=Math.max(p.a,from,F.win[0]),b=Math.min(p.b,to,F.win[1]);if(b-a<EPS)return '';
+  let d='',pen=false;const n=Math.max(2,Math.ceil((b-a)/(F.win[1]-F.win[0])*700));
+  for(let i=0;i<=n;i++){let v=a+(b-a)*i/n;if(F.va.includes(v))v+=(i?-1:1)*1e-4;
+    const y=p.f(v),h=F.win[3]-F.win[2];
+    if(y>F.win[3]+h||y<F.win[2]-h){pen=false;continue}
+    d+=(pen?'L':'M')+X(fx(v)).toFixed(1)+' '+Y(fy(y)).toFixed(1);pen=true}
+  return `<path d="${d}" fill="none" stroke="var(--${c})" stroke-width="${w}" stroke-linecap="round" clip-path="url(#clip)" ${attr}/>`;
+}
+const foldSure=()=>!(F.unsure&&F.unsure.has('sim'));
+const foldCoincide=()=>foldSure()&&((Math.abs(fold-1)<.01&&F.par==='par')||(Math.abs(fold-2)<.01&&F.par==='impar'));
+function foldCurves(p){
+  const th=Math.PI*Math.min(fold,1),ph=fold>1?Math.PI*(fold-1):0,c1=Math.cos(th),c2=Math.cos(ph);
+  let s=path(p,0,F.win[1],'curve',2.5);
+  s+=pathF(p,F.win[0],0,'flat',1.5,v=>v,y=>y,'stroke-dasharray="4 5" opacity=".55"');
+  s+=pathF(p,F.win[0],0,foldCoincide()?'ok':'vio',3.2,v=>v*c1,y=>y*c2,'');
+  return s;
+}
+function simNote(){
+  if(!foldSure())return '';
+  return F.par==='par'?'<p>Doblando por el eje $Y$, las dos mitades <b>coinciden</b>.</p>'
+    :F.par==='impar'?'<p>Doblando primero por el eje $Y$ y luego por el eje $X$, las dos mitades <b>coinciden</b>.</p>'
+    :'<p>Ni doblando por el eje $Y$ ni doblando después por el eje $X$ coinciden las dos mitades.</p>';
+}
+function simMsg(){
+  const e1=Math.abs(fold-1)<.01,e2=Math.abs(fold-2)<.01;
+  if(fold<.01)return 'Pulsa <b>«Doblar el eje Y»</b>: la mitad izquierda de la gráfica (violeta) se dobla sobre la derecha.';
+  if(fold<.99)return 'Doblando por el <b>eje $Y$</b>…';
+  if(e1){
+    if(!foldSure())return AVISO;
+    return F.par==='par'?'<span class="okm">¡Coinciden!</span> Doblando por el eje $Y$ la mitad izquierda cae exactamente sobre la derecha: $f(-x)=f(x)$. <b>Simetría par.</b>'
+      :'<b>No coinciden</b>: no es simétrica par. ¿Coincidirán si doblas después por el eje $X$?';
+  }
+  if(fold<1.99)return fold<1?'':'Ahora se dobla por el <b>eje $X$</b>…';
+  if(e2){
+    if(!foldSure())return AVISO;
+    return F.par==='impar'?'<span class="okm">¡Coinciden!</span> Doblando primero por el eje $Y$ y luego por el eje $X$ las dos mitades se superponen: $f(-x)=-f(x)$. <b>Simetría impar</b> (respecto del origen).'
+      :F.par==='par'?'Ya no coinciden: la simetría par se comprueba solo con el <b>primer</b> doblez (eje $Y$). Pulsa <b>«Doblar el eje Y»</b> para volver.'
+      :'Tampoco coinciden: <b>ni par ni impar</b>.';
+  }
+  return '';
+}
+function simRefresh(){
+  $('fd').value=Math.round(fold*100);
+  const m=simMsg(),el=$('fmsg');if(el.dataset.key!==m){el.dataset.key=m;el.innerHTML=m;tex(el)}
+}
+function foldTo(t){
+  cancelAnimationFrame(foldRaf);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){fold=t;draw();return}
+  const dir=Math.sign(t-fold);if(!dir){draw();return}
+  let last=performance.now();
+  const go_=now_=>{const dt=Math.min(.05,(now_-last)/1000);last=now_;
+    fold+=dir*dt*(($('slow').getAttribute('aria-pressed')==='true')?.25:.5);
+    if((dir>0&&fold>=t)||(dir<0&&fold<=t)){fold=t;draw();return}
+    draw();foldRaf=requestAnimationFrame(go_)};
+  foldRaf=requestAnimationFrame(go_);
+}
+function simUI(){cancelAnimationFrame(foldRaf);fold=0;$('simbox').hidden=feat!=='sim';$('fmsg').dataset.key=''}
+$('f1').onclick=()=>{stop();foldTo(1)};
+$('f2').onclick=()=>{stop();foldTo(2)};
+$('f0').onclick=()=>{stop();foldTo(0)};
+$('fd').oninput=e=>{stop();cancelAnimationFrame(foldRaf);fold=+e.target.value/100;draw()};
 addEventListener('resize',draw);
 setup();
 </script>
